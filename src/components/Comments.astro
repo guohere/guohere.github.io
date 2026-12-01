@@ -1,0 +1,118 @@
+---
+import { GISCUS } from '../data/integrations';
+
+interface Props {
+  headingEn?: string;
+  headingDe?: string;
+  subEn?: string;
+  subDe?: string;
+  mapping?: 'pathname' | 'specific';
+  term?: string;
+  compact?: boolean;
+}
+
+const {
+  headingEn = 'Comments & Reactions',
+  headingDe = 'Kommentare & Reaktionen',
+  subEn = 'Leave a reaction or comment using your GitHub account.',
+  subDe = 'Hinterlasse eine Reaktion oder einen Kommentar mit deinem GitHub-Konto.',
+  mapping = 'pathname',
+  term = '',
+  compact = false,
+} = Astro.props;
+
+const isEnabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+{isEnabled && (
+  <div class:list={['comments-section', { 'comments-section--compact': compact }]} aria-label="Comments and reactions">
+    <h2 class="comments-heading">
+      <span class="lang-en">{headingEn}</span>
+      <span class="lang-de">{headingDe}</span>
+    </h2>
+    <p class="comments-sub">
+      <span class="lang-en">{subEn}</span>
+      <span class="lang-de">{subDe}</span>
+    </p>
+
+    <div
+      id="giscus-container"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+      data-mapping={mapping}
+      data-term={term}
+    />
+  </div>
+)}
+
+<style>
+  .comments-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-section--compact {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .comments-heading {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin: 0 0 0.35rem;
+    color: var(--ink);
+  }
+
+  .comments-sub {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  const container = document.getElementById('giscus-container');
+  if (container) {
+    const getTheme = () =>
+      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark_dimmed' : 'light';
+    const getLang = () =>
+      document.documentElement.getAttribute('data-lang') === 'de' ? 'de' : 'en';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', container.dataset.repo ?? '');
+    script.setAttribute('data-repo-id', container.dataset.repoId ?? '');
+    script.setAttribute('data-category', container.dataset.category ?? 'Announcements');
+    script.setAttribute('data-category-id', container.dataset.categoryId ?? '');
+    script.setAttribute('data-mapping', container.dataset.mapping ?? 'pathname');
+    if (container.dataset.term) {
+      script.setAttribute('data-term', container.dataset.term);
+    }
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'top');
+    script.setAttribute('data-theme', getTheme());
+    script.setAttribute('data-lang', getLang());
+    script.setAttribute('data-loading', 'lazy');
+    container.appendChild(script);
+
+    function syncGiscus() {
+      const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      iframe?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: getTheme(), lang: getLang() } } },
+        'https://giscus.app'
+      );
+    }
+
+    window.addEventListener('themechange', syncGiscus);
+    window.addEventListener('langchange', syncGiscus);
+  }
+</script>

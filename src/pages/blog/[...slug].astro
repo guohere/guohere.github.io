@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comments from '../../components/Comments.astro';
 import { formatDate, estimateReadingTime } from '../../utils/blog';
 import { CATEGORY_LABELS } from '../../data/profile';
 
@@ -106,6 +107,8 @@ const catLabel = CATEGORY_LABELS[post.data.category] ?? {
       <div class="prose">
         <Content />
       </div>
+
+      <Comments />
 
       {(newerPost || olderPost) && (
         <nav class="post-nav" aria-label="More articles">

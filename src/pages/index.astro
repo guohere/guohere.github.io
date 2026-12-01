@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Comments from '../components/Comments.astro';
 import {
   SITE,
   ABOUT,
@@ -333,6 +334,21 @@ const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Guestbook / Reactions & Comments -->
+  <section id="feedback" class="section">
+    <div class="container">
+      <Comments
+        compact={true}
+        mapping="specific"
+        term="homepage-guestbook"
+        headingEn="Leave a Like or Comment"
+        headingDe="Feedback & Reaktionen"
+        subEn="Enjoyed my projects or notes? Drop a quick reaction or say hello using GitHub."
+        subDe="Gefallen dir meine Projekte oder Beiträge? Hinterlasse gerne eine Reaktion oder Nachricht über GitHub."
+      />
     </div>
   </section>
 </BaseLayout>

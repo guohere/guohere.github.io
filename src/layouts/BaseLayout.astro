@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../data/profile';
+import { GOATCOUNTER } from '../data/integrations';
 
 interface Props {
   title?: string;
@@ -62,6 +63,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
         document.documentElement.setAttribute('lang', lang);
       })();
     </script>
+
+    {GOATCOUNTER.siteCode && (
+      <script
+        is:inline
+        data-goatcounter={`https://${GOATCOUNTER.siteCode}.goatcounter.com/count`}
+        async
+        src="//gc.zgo.at/count.js"
+      />
+    )}
   </head>
   <body>
     <Header currentPath={Astro.url.pathname} />
