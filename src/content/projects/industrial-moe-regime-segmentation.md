@@ -12,7 +12,7 @@ metrics: 'Test R² = 0.944 across operating regimes with interpretable local lin
 metricsDe: 'Test-R² = 0,944 über Betriebsregime hinweg mit interpretierbaren lokalen linearen Regeln'
 tags: ['Mixture-of-Experts', 'XGBoost', 'Scikit-learn', 'Python', 'Rule Extraction']
 featured: true
-order: 2
+order: 4
 ---
 
 ## Dataset & Precision Requirements
