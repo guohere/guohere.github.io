@@ -12,7 +12,7 @@ metrics: '250 validated circuits from 660+ arXiv papers · 88% detection precisi
 metricsDe: '250 validierte Schaltpläne aus 660+ arXiv-Papern · 88 % Erkennungspräzision · 75 % VRAM-Reduktion'
 tags: ['YOLOv8', 'Qwen2-VL-7B', 'NF4 Quantization', 'CoT Prompting', 'Python', 'Computer Vision']
 featured: true
-order: 5
+order: 6
 ---
 
 ## End-to-End Pipeline Engineering

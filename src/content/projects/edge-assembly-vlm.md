@@ -13,7 +13,7 @@ metricsDe: '+14,5 Pkt. Genauigkeit (3,0× Zufall), 4,7× Macro-F1-Steigerung (8,
 tags: ['Qwen3-VL-4B', 'YOLO11', 'ByteTrack', 'LoRA / QLoRA', 'INT8 / NF4 Quantization', 'PyTorch', 'Computer Vision']
 repoUrl: 'https://github.com/guohere/edge-assembly-vlm'
 featured: true
-order: 3
+order: 4
 ---
 
 ## Overview

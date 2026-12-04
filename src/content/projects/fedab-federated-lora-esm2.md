@@ -13,7 +13,7 @@ metricsDe: 'FedProx übertrifft Local-Only & FedAvg (0,7084 AUROC, 53 % geringer
 tags: ['Federated Learning', 'Flower', 'ESM-2', 'PEFT LoRA', 'Differential Privacy', 'PyTorch', 'Docker']
 repoUrl: 'https://github.com/guohere/fed_ab'
 featured: true
-order: 2
+order: 3
 ---
 
 ## Problem Statement
