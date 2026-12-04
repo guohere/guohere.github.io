@@ -467,7 +467,17 @@ a:hover {
 .prose img {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  margin: 1.75rem auto;
+  background-color: #ffffff;
+  padding: 0.5rem;
+  max-height: 540px;
+  width: auto;
+  margin: 1.5rem auto 0.65rem;
+}
+
+.prose figure,
+.prose p:has(img) + p em {
+  color: var(--ink-muted);
+  font-size: 0.88rem;
 }
 
 /* KaTeX display math overflow protection */
