@@ -1,16 +1,16 @@
 ---
-title: 'VLA Quarry Benchmark: Language-Conditioned Robotics with SmolVLA & MuJoCo'
-titleDe: 'VLA Quarry Benchmark: Sprachgesteuerte Robotik mit SmolVLA & MuJoCo'
-summary: 'End-to-end Vision-Language-Action robotics benchmark in MuJoCo + Hugging Face LeRobot (SmolVLA 450M) featuring a 100% analytical-IK data pipeline, domain-randomized fine-tuning (+45 pp under dust haze & low light), counterfactual grounding, and action-chunking latency ablations.'
-summaryDe: 'End-to-End-VLA-Robotik-Benchmark in MuJoCo + Hugging Face LeRobot (SmolVLA 450M) mit 100%-analytischer IK-Datenpipeline, Domain-Randomization-Fine-Tuning (+45 Pkt. bei Staub & schwachem Licht), kontrafaktischem Grounding und Action-Chunking-Latenzanalysen.'
+title: 'VLA Quarry Benchmark (v1 & v2): SmolVLA Control + 3D BEV Sensor Fusion & TensorRT'
+titleDe: 'VLA Quarry Benchmark (v1 & v2): SmolVLA-Steuerung + 3D-BEV-Sensordatenfusion & TensorRT'
+summary: 'End-to-end MuJoCo + LeRobot VLA control and 3D perception benchmark: 10k SmolVLA scaling (70% standard, 11× counterfactual lift to 55%, +55–65 pp harsh-vision gain), ego-mounted Camera + 16-beam LiDAR + 4D Radar 3D BEV fusion (65.0% mIoU), learned label-free reliability gating, and TensorRT 10 FP16 at 1.25 ms (798 FPS).'
+summaryDe: 'End-to-End-VLA- und 3D-Wahrnehmungs-Benchmark mit MuJoCo & LeRobot: 10k-SmolVLA-Skalierung (70 % Standard, 11× kontrafaktischer Sprung auf 55 %), Ego-Kamera + 16-Beam-LiDAR + 4D-Radar-3D-BEV-Fusion (65,0 % mIoU), gelernte Zuverlässigkeits-Gates und TensorRT-10-FP16 mit 1,25 ms (798 FPS).'
 period: 'Dec 2026 – Present'
 periodDe: 'Dez. 2026 – Heute'
 role: 'AI & Robotics Engineer'
 roleDe: 'AI & Robotics Engineer'
 status: 'In Progress'
-metrics: '50% Standard (+27.5 pp), +45 pp under Dust Haze & Low Light · 79.3 Hz (5.86 ms p95) on NVIDIA L4'
-metricsDe: '50 % Standard (+27,5 Pkt.), +45 Pkt. bei Staub & schwachem Licht · 79,3 Hz (5,86 ms p95) auf NVIDIA L4'
-tags: ['SmolVLA', 'LeRobot', 'MuJoCo', 'VLA', 'Flow Matching', 'PyTorch', 'Sim-to-Real']
+metrics: '70% VLA Std · 55% Counterfactual (11×) · 65.0% 3D BEV mIoU · 1.25 ms TensorRT FP16 (798 FPS, 5.17×)'
+metricsDe: '70 % VLA-Standard · 55 % Kontrafaktisch (11×) · 65,0 % 3D-BEV-mIoU · 1,25 ms TensorRT FP16 (798 FPS, 5,17×)'
+tags: ['SmolVLA', '3D BEV Fusion', 'LiDAR & 4D Radar', 'TensorRT', 'LeRobot', 'MuJoCo', 'PyTorch']
 repoUrl: 'https://github.com/guohere/vla-quarry-benchmark'
 demoUrl: 'https://huggingface.co/deepfakehiddenlayer/vla-quarry-smolvla'
 featured: true
@@ -19,34 +19,27 @@ order: 2
 
 ## Overview
 
-**VLA Quarry Benchmark** is an end-to-end **Vision-Language-Action (VLA)** robotics benchmark built with **MuJoCo** and **Hugging Face LeRobot (`lerobot/smolvla_base`, 450M)**. A simulated 5-DoF articulated quarry loader perceives dual RGB cameras (`overhead_cam` and `cabin_cam`) plus 10-D proprioception and executes continuous hydraulic-style joint control conditioned on natural-language instructions under harsh industrial degradations (`dust_haze`, `low_light`, `cam_jitter`).
+**VLA Quarry Benchmark** spans both **language-conditioned robotic manipulation (v1.0)** and **weather-robust 3D multi-sensor BEV perception & edge deployment (v2.0)** in MuJoCo. A simulated 5-DoF articulated quarry loader executes continuous hydraulic-style earthmoving under harsh industrial stressors (`dust_haze`, `low_light`, `cam_jitter`, `dense_dust`, `dust_low_light`), combining **Hugging Face LeRobot (`SmolVLA`, 450M)** with a compact **`2.11M`-parameter ego-mounted Camera + 16-beam LiDAR + 77 GHz 4D Radar BEV fusion network** compiled to **TensorRT 10 FP16 (`1.25 ms`, `798.2 FPS`)**.
 
-> Read the full technical deep dive (physics debugging, pseudocode, counterfactual failure analysis, and v2 LoRA/Edge roadmap) in the **[VLA Quarry Benchmark Blog Post](/blog/vla-quarry-benchmark/)**.
+> Read the full technical deep dive (10k scaling, v2.0 3D BEV fusion, reliability-gating pseudocode, AMP NaN & BatchNorm forensics) in the **[VLA Quarry Benchmark Blog Post](/blog/vla-quarry-benchmark/)**.
 
 ![Side-by-Side Before vs After Visual Augmentation under Dust Haze](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/before_after_dust_haze.gif)
 
-## Pipeline Architecture
+## v1.0 Results: 10k SmolVLA Scaling & Harsh-Vision Robustness (NVIDIA L4)
 
-1. **5-DoF Quarry Simulation (`assets/quarry_loader.xml`, `src/env/`):** Articulated tracked loader with dual `+Y = LEFT` aligned cameras (`overhead_cam`, `cabin_cam`), randomized `grey_rock` / `red_ore` piles, and shape/color-coded dump hoppers.
-2. **Analytical-IK Oracle & `LeRobotDataset` Exporter (`src/data/`):** 7-phase minimum-jerk trajectory planner achieving **100.0% (40/40)** unseen-scene success (`2.00` rocks/scoop, `0` contamination), exporting `160` balanced episodes (`31,040` frames, `35%` paraphrased prompts).
-3. **Domain-Randomized SmolVLA Fine-Tuning (`src/train/`):** Fine-tunes `lerobot/smolvla_base` in `bf16` on NVIDIA L4 (`1.50 s/step`, ~2 hr 05 min for 5k steps) with a controlled `--augment-vision` ablation injecting synthetic dust haze, low-light glare/ISO noise, and cab vibration.
-4. **4-Part Benchmark Suite (`src/eval/`):** Evaluates Standard Generalization (40 unseen scenes), Counterfactual Prompt Grounding (20 scenes × 2 contrasting prompts), Real-Time Control Loop Timing (mean/p95 ms & Hz), and Harsh-Environment Robustness (`severity = 1.0`).
+| Model (`n_action_steps = 50`, `bf16`) | Standard (40 unseen) | Counterfactual (20×2) | `dust_haze` | `low_light` | `cam_jitter` | Loop Hz (`p95`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Scripted Expert (Oracle)** | 100.0% | 100.0% | — | — | — | — |
+| **SmolVLA Baseline (5k)** | 20.0% | 5.0% | 0.0% | 0.0% | 0.0% | `81.3 Hz` (`5.61 ms`) |
+| **SmolVLA + Vision Aug (5k)** | 50.0% | 15.0% | 50.0% | 45.0% | 35.0% | `79.3 Hz` (`5.86 ms`) |
+| **SmolVLA + Vision Aug (10k)** | **70.0%** | **55.0%** *(11×)* | **60.0%** | **65.0%** | **55.0%** | **`77.8 Hz` (`5.62 ms`)** |
 
-## Benchmark Results (NVIDIA L4, 5,000 Steps, `n_action_steps = 50`)
+![Harsh-Environment Visual Robustness Ablation and Language Grounding (10k)](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/robustness_ablation.png)
 
-| Perturbation / Metric | Scripted Expert | SmolVLA Baseline | SmolVLA + Vision Aug | Lift |
-| :--- | :---: | :---: | :---: | :---: |
-| **Standard Generalization (40 unseen)** | 100.0% | 22.5% | **50.0%** | **+27.5 pp** |
-| **Counterfactual Switch Acc (20×2)** | 100.0% | 10.0% | **15.0%** | **+5.0 pp** |
-| **Robustness — `clean`** | — | 25.0% | **55.0%** | **+30.0 pp** |
-| **Robustness — `dust_haze`** | — | 5.0% | **50.0%** | **+45.0 pp** |
-| **Robustness — `low_light`** | — | 0.0% | **45.0%** | **+45.0 pp** |
-| **Robustness — `cam_jitter`** | — | 0.0% | **35.0%** | **+35.0 pp** |
-| **Control Loop Timing (`mean / p95 / Hz`)** | — | `12.54 / 6.16 ms` (`79.8 Hz`) | **`12.61 / 5.86 ms` (`79.3 Hz`)** | `5.8×` vs. `n=10` |
+## v2.0 Results: 3D BEV Multi-Sensor Fusion & TensorRT 10 Edge Export
 
-![Harsh-Environment Visual Robustness Ablation](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/robustness_ablation.png)
+![Quarry Multi-Sensor Suite across Clean, Dense Dust, and Low Light](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/sensor_sanity.png)
 
-## Active v2 Extensions
-
-- **Multi-Policy Registry & Selective VLM LoRA (implemented & tested locally):** Config-driven trainer supporting `SmolVLA`, `ACTPolicy`, and `DiffusionPolicy`, plus `--use-lora` (selective VLM LoRA `r=16` with full-rank flow-matching action head and `merge_and_unload()` export).
-- **Upcoming Benchmarks:** Evaluating the completed 10k `smolvla_augmented` checkpoint, comparing LoRA vs. full action-head fine-tuning and non-language baselines, and adding **selective mixed-precision INT8/INT4 VLM quantization** + ROS2 Jetson Orin deployment.
+- **3D Semantic Occupancy & Localization (30 Epochs, 50% Side-Swapped Test Split):** `naive_fusion` (BEVFusion-style concat + `15%` feature-level modality dropout) reached **`65.0%` mean foreground 3D mIoU** (`28.7%` clean rock mIoU, **`77.1%` 3D Recall@15cm** in `dense_dust`), outperforming `radar_only` (`59.2%`), `camera_only` (`62.2%`), and `lidar_only` (`63.1%`).
+- **Label-Free Sensor Reliability Diagnostics (`gated_fusion`, `63.4%` mean mIoU):** Independent sigmoid gates + pre-BN camera statistics learned monotonic weather adaptation without weather labels (`Camera: 0.391 → 0.329`, `LiDAR: 0.471 → 0.496`, `4D Radar: 0.138 → 0.175`, `+27%`).
+- **TensorRT 10 FP16 Edge Speedup (`batch = 1`, `8.09 MB` ONNX):** Cut inference latency from **`6.47 ms` (PyTorch FP32, 154.5 FPS)** → **`3.14 ms` (ONNX Runtime CUDA, 2.06×)** → **`1.25 ms` (TensorRT 10 FP16, 798.2 FPS, `5.17×` speedup)** with **`100.0%` 3D voxel agreement**.
