@@ -188,8 +188,8 @@ export const EDUCATION: EducationItem[] = [
     location: { en: 'Germany', de: 'Deutschland' },
     period: { en: 'Mar 2024 – Dec 2026', de: 'März 2024 – Dez. 2026' },
     focus: {
-      en: 'Key courses: Machine Learning (1.3), NLP (1.3), Computer Vision (1.3), Autonomous Robots (1.7).',
-      de: 'Schwerpunktkurse: Machine Learning (1,3), NLP (1,3), Computer Vision (1,3), Autonome Roboter (1,7).',
+      en: 'Key courses: Machine Learning, NLP, Computer Vision, Autonomous Robots.',
+      de: 'Schwerpunktkurse: Machine Learning, NLP, Computer Vision, Autonome Roboter.',
     },
   },
   {
