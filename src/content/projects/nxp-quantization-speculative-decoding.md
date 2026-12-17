@@ -21,7 +21,7 @@ Edge deployment of small Large Language Models (**Qwen3-1.7B**, **Llama-3.2-1B**
 
 ## Quantization-Aware Training (QAT) for EAGLE-3 Drafts
 
-Post-training quantization (PTQ) severely degrades lightweight draft models—causing up to an **80% drop in token acceptance rate** at aggressive bit-widths.
+Post-training quantization (PTQ) severely degrades lightweight draft models, causing up to an **80% drop in token acceptance rate** at aggressive bit-widths.
 
 To solve this, I extended the **vLLM Speculators** framework with **Quantization-Aware Training (QAT)** using fake quantization and the Straight-Through Estimator (STE):
 

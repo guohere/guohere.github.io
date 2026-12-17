@@ -2,7 +2,7 @@
 title: 'Building an Inline AI German Roleplay & Pronunciation Coach'
 titleDe: 'Entwicklung eines KI-gestützten Deutsch-Rollenspiel- & Aussprache-Coaches'
 description: 'How I engineered a turn-by-turn German speaking roleplay module in Next.js & TypeScript with resilient browser STT capture, context-disambiguated fuzzy matching, and syllable-stress / vowel-length phonetic coaching.'
-descriptionDe: 'Wie ich ein rundenbasiertes Deutsch-Sprechtraining in Next.js & TypeScript entwickelt habe – mit robuster Browser-Spracherkennung, kontextbasiertem Fuzzy-Matching sowie Betonungs- und Vokallängen-Coaching.'
+descriptionDe: 'Wie ich ein rundenbasiertes Deutsch-Sprechtraining in Next.js & TypeScript entwickelt habe, mit robuster Browser-Spracherkennung, kontextbasiertem Fuzzy-Matching sowie Betonungs- und Vokallängen-Coaching.'
 pubDate: 2026-11-26
 category: 'Projects'
 tags: ['Next.js', 'TypeScript', 'Web Speech API', 'German NLP', 'AI Coaching', 'Evals']
@@ -72,7 +72,7 @@ Naive bag-of-words matching breaks down quickly in real German dialogue:
    - *Pass 1* walks tokens sequentially with tight lookahead (`+2` words for short tokens $\le 3$ chars, `+5` for longer words).
    - *Pass 2* recovers out-of-order content words ($\ge 5$ chars) *only* from finalized (`isFinal`) transcripts with matching preceding context, preventing noisy interim ghosts.
 4. **German Phonetic & Length-Guarded Matching:** Normalizes umlauts and eszett (`ä/ö/ü/ß`), maps spoken digits to words (`2` ↔ `zwei`, `3 mal` ↔ `dreimal`), merges split compounds (`vor genommen` ↔ `vorgenommen`), and pairs Levenshtein edit distance with strict stem-length tolerances ($\le 3$ chars difference).
-5. **Body + Tail Completion Gate:** Auto-advance waits until you genuinely finish the turn—requiring $\ge 80\%$ total words matched, $\ge 75\%$ of the body matched, **and** at least one of the final 2 words spoken.
+5. **Body + Tail Completion Gate:** Auto-advance waits until you genuinely finish the turn, requiring $\ge 80\%$ total words matched, $\ge 75\%$ of the body matched, **and** at least one of the final 2 words spoken.
 
 ### C. Phonetic Stress & Vowel-Length Coaching
 

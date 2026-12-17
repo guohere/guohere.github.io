@@ -1,15 +1,15 @@
 ---
 title: 'ConvNeXt vs. DINOv2 vs. SigLIP 2: Probing Visual Representations Across Fine-Grained, Texture, and Industrial OOD Benchmarks'
 titleDe: 'ConvNeXt vs. DINOv2 vs. SigLIP 2: Visuelle Repräsentationen im Vergleich bei Feinklassifikation, Textur & industrieller Anomalieerkennung'
-description: 'A first-principles architectural guide and empirical benchmark of three vision representation paradigms—Supervised CNN (ConvNeXt), Self-Supervised ViT (DINOv2+Reg), and Contrastive ViT (SigLIP 2)—exposing the Anisotropy Paradox, corruption leaderboard flips, and why robotics VLAs like OpenVLA fuse DINOv2 + SigLIP.'
-descriptionDe: 'Eine fundierte Architektur-Einführung und empirische Benchmark-Studie dreier Vision-Paradigmen – Supervised CNN (ConvNeXt), Self-Supervised ViT (DINOv2+Reg) und Contrastive ViT (SigLIP 2) – inklusive Anisotropie-Paradoxon, Korruptions-Robustheit und Lehren für Robotik-VLAs wie OpenVLA.'
+description: 'A first-principles architectural guide and empirical benchmark of three vision representation paradigms (Supervised CNN ConvNeXt, Self-Supervised ViT DINOv2+Reg, and Contrastive ViT SigLIP 2), exposing the Anisotropy Paradox, corruption leaderboard flips, and why robotics VLAs like OpenVLA fuse DINOv2 + SigLIP.'
+descriptionDe: 'Eine fundierte Architektur-Einführung und empirische Benchmark-Studie dreier Vision-Paradigmen (Supervised CNN ConvNeXt, Self-Supervised ViT DINOv2+Reg und Contrastive ViT SigLIP 2), inklusive Anisotropie-Paradoxon, Korruptions-Robustheit und Lehren für Robotik-VLAs wie OpenVLA.'
 pubDate: 2026-12-11
 category: 'Projects'
 tags: ['Computer Vision', 'DINOv2', 'SigLIP 2', 'ConvNeXt', 'OOD Detection', 'VLA']
 featured: true
 ---
 
-Choosing a vision encoder is one of the highest-leverage decisions in modern computer vision and Vision-Language-Action (VLA) robotics. Yet on standard ImageNet-style leaderboards, almost every strong pretrained backbone saturates above `99%`—hiding massive differences in **embedding geometry**, **spatial layout sensitivity**, **anomaly calibration**, and **corruption robustness**.
+Choosing a vision encoder is one of the highest-leverage decisions in modern computer vision and Vision-Language-Action (VLA) robotics. Yet on standard ImageNet-style leaderboards, almost every strong pretrained backbone saturates above `99%`, hiding massive differences in **embedding geometry**, **spatial layout sensitivity**, **anomaly calibration**, and **corruption robustness**.
 
 To separate these paradigms systematically, I built **[`visual_representation_learning`](https://github.com/guohere/visual_representation_learning)**: a controlled `224×224` representation probing, one-class anomaly detection, and corruption stress-testing lab (plus an interactive Gradio/UMAP explorer) comparing three fundamentally different vision encoders across **Imagenette**, **FGVC-Aircraft (100 variants)**, **DTD (47 textures)**, and **MVTec-AD (5 industrial defect categories)**.
 
@@ -17,19 +17,19 @@ To separate these paradigms systematically, I built **[`visual_representation_le
 
 ## 1. Foundations: Three Vision Representation Paradigms (Architecture, Pros & Cons)
 
-Before looking at numbers, it helps to understand **how** these three models are built and trained—because nearly every empirical quirk we observed later traces directly back to their inductive biases and training objectives.
+Before looking at numbers, it helps to understand **how** these three models are built and trained, because nearly every empirical quirk we observed later traces directly back to their inductive biases and training objectives.
 
-### 1.1 ConvNeXt-Tiny — Modernized Supervised CNN (`convnext_tiny.fb_in22k_ft_in1k`)
-- **Architecture & Training:** Introduced by Meta AI (*CVPR 2022*), **ConvNeXt** takes a classic hierarchical ResNet and modernizes it with Vision Transformer design choices—a `4×4` patchify stem, large **`7×7` depthwise convolutions**, inverted bottleneck MLPs, `LayerNorm`, and `GELU`—while remaining a **100% pure CNN**. This checkpoint is trained with **supervised class labels** (`ImageNet-22k → ImageNet-1k`).
+### 1.1 ConvNeXt-Tiny: Modernized Supervised CNN (`convnext_tiny.fb_in22k_ft_in1k`)
+- **Architecture & Training:** Introduced by Meta AI (*CVPR 2022*), **ConvNeXt** takes a classic hierarchical ResNet and modernizes it with Vision Transformer design choices (a `4×4` patchify stem, large **`7×7` depthwise convolutions**, inverted bottleneck MLPs, `LayerNorm`, and `GELU`), while remaining a **100% pure CNN**. This checkpoint is trained with **supervised class labels** (`ImageNet-22k → ImageNet-1k`).
 - **Pros:** Strong built-in spatial locality and translation equivariance; fast, edge-friendly inference; excels when objects are well-aligned and defects are crisp local structures.
-- **Cons:** Supervised cross-entropy causes **intra-class collapse**—the encoder learns to discard fine-grained visual variations that aren’t needed to separate ImageNet classes. Local high-frequency filters also degrade sharply under blur and sensor noise.
+- **Cons:** Supervised cross-entropy causes **intra-class collapse**, where the encoder learns to discard fine-grained visual variations that aren’t needed to separate ImageNet classes. Local high-frequency filters also degrade sharply under blur and sensor noise.
 
-### 1.2 DINOv2-Small+Reg — Self-Supervised ViT with Registers (`vit_small_patch14_reg4_dinov2.lvd142m`)
+### 1.2 DINOv2-Small+Reg: Self-Supervised ViT with Registers (`vit_small_patch14_reg4_dinov2.lvd142m`)
 - **Architecture & Training:** A compact Vision Transformer (`14×14` patches, ~22M params) trained on `142M` curated images (`LVD-142M`) with **zero text captions or class labels**. It combines image-level self-distillation (DINO) with patch-level masked image modeling (iBOT) and KoLeo feature-spread regularization so embeddings fill the hypersphere evenly. The **`reg4`** upgrade (*ICLR 2024*) appends **4 learnable register tokens** during forward passes so the ViT has a clean global scratchpad instead of stuffing global context into high-norm artifact patches.
 - **Pros:** Preserves rich **dense geometry, object parts, and spatial layout**; forms a well-spread, isotropic embedding manifold that stays remarkably stable under blur, noise, and low light.
 - **Cons:** No native zero-shot language alignment; global pooled features remain sensitive to **360° global rotation**; aggressive high-LR fine-tuning on small datasets can distort its carefully learned pretrained geometry.
 
-### 1.3 SigLIP 2-Base — Language-Aligned Contrastive ViT (`vit_base_patch16_siglip_224.v2_webli`)
+### 1.3 SigLIP 2-Base: Language-Aligned Contrastive ViT (`vit_base_patch16_siglip_224.v2_webli`)
 - **Architecture & Training:** Google DeepMind’s **SigLIP 2** (*Feb 2025*) is the vision backbone family powering modern VLAs like **PaliGemma, SmolVLA, and $\pi_0$**. Starting from SigLIP v1’s pairwise sigmoid image–text contrastive loss on `WebLI`, SigLIP 2 unifies three training signals into one `ViT-Base` (`16×16` patches): **(1) Sigmoid contrastive alignment**, **(2) LocCa** autoregressive captioning & referring-expression localization, and **(3) SILC/TIPS** EMA self-distillation + masked prediction.
 
 ![SigLIP 2 Unified Training Architecture](https://paper-assets.alphaxiv.org/figures/2502.14786/x1.png)
@@ -90,13 +90,13 @@ On coarse natural objects (`Imagenette`, 10 classes), all three models saturate 
 | **DINOv2-Small+Reg** | `99.1%` | `98.8%` | `98.8%` | **`91.9%`** | `0.426` | `55%` (`+2.36σ`) | **`98.6%`** | `23%` (`+1.08σ`) |
 | **SigLIP 2-Base** | `99.5%` | **`99.7%`** | **`99.7%`** | `87.4%` | **`0.241`** | **`100%`** (`+4.63σ`) | `93.6%` | **`77%`** (`+2.85σ`) |
 
-**Why does this happen?** Contrastive vision–language models pack all image embeddings tightly inside a narrow cone of the hypersphere. Because pairwise distances inside that cone are tiny, a seemingly small raw cosine shift (`0.241`) ejects embeddings **`+4.63` standard deviations** off the normal manifold—turning a slightly blurry camera frame into a `100%` false-alarm storm!
+**Why does this happen?** Contrastive vision–language models pack all image embeddings tightly inside a narrow cone of the hypersphere. Because pairwise distances inside that cone are tiny, a seemingly small raw cosine shift (`0.241`) ejects embeddings **`+4.63` standard deviations** off the normal manifold, turning a slightly blurry camera frame into a `100%` false-alarm storm!
 
 ---
 
-### 3.2 Fine-Grained Recognition — FGVC-Aircraft (100 Variants)
+### 3.2 Fine-Grained Recognition: FGVC-Aircraft (100 Variants)
 
-To break ImageNet saturation, we tested **FGVC-Aircraft** (100 visually similar aircraft variants—requiring subtle wing, fuselage, and engine geometry):
+To break ImageNet saturation, we tested **FGVC-Aircraft** (100 visually similar aircraft variants requiring subtle wing, fuselage, and engine geometry):
 
 ![FGVC-Aircraft Adaptation Regimes and Corruption Robustness](https://raw.githubusercontent.com/guohere/visual_representation_learning/master/assets/figures/aircraft_benchmark.png)
 
@@ -115,9 +115,9 @@ Three crisp patterns jump out:
 
 ---
 
-### 3.3 Surface Texture Bias — DTD (47 Describable Textures)
+### 3.3 Surface Texture Bias: DTD (47 Describable Textures)
 
-**DTD** probes pure surface patterns (*striped, knitted, cracked, pitted*) with no canonical object shapes—closely mirroring industrial surface inspection:
+**DTD** probes pure surface patterns (*striped, knitted, cracked, pitted*) with no canonical object shapes, closely mirroring industrial surface inspection:
 
 ![DTD Clean Adaptation and Corruption Leaderboard Flip](https://raw.githubusercontent.com/guohere/visual_representation_learning/master/assets/figures/dtd_benchmark.png)
 
@@ -129,11 +129,11 @@ Three crisp patterns jump out:
 | **DINOv2-Small+Reg** | `79.6%` | `79.2%` | `81.8%` | **`75.6%`** (**`95.5%`**) | **`77.1%`** (**`97.3%`**) | `77.9%` (**`98.4%`**) | `79.0%` (**`99.7%`**) |
 | **SigLIP 2-Base** | **`79.8%`** | **`84.2%`** | **`85.4%`** | `68.4%` (`81.2%`) | `71.4%` (`84.8%`) | **`79.9%`** (`94.9%`) | **`81.3%`** (`96.7%`) |
 
-Notice how cleanly **language supervision helps on clean semantic textures** (SigLIP 2 hits `85.4%` fine-tuned because words like *"honeycombed"* or *"crosshatched"* live directly in web captions), yet **DINOv2 maintains `95.5%–99.7%` retention across every single corruption**—beating SigLIP 2 by `+7.2 pp` under blur and `+5.7 pp` under noise!
+Notice how cleanly **language supervision helps on clean semantic textures** (SigLIP 2 hits `85.4%` fine-tuned because words like *"honeycombed"* or *"crosshatched"* live directly in web captions), yet **DINOv2 maintains `95.5%–99.7%` retention across every single corruption**, beating SigLIP 2 by `+7.2 pp` under blur and `+5.7 pp` under noise!
 
 ---
 
-### 3.4 Real Industrial Near-OOD — MVTec-AD (5 Categories, Normal-Only Fit)
+### 3.4 Real Industrial Near-OOD: MVTec-AD (5 Categories, Normal-Only Fit)
 
 Finally, we tested real manufacturing anomaly detection across 5 **MVTec-AD** categories covering distinct failure physics (`bottle` broken glass, `carpet` fabric defects, `cable` swapped wires, `transistor` misplaced leads, and `screw` micro-scratches under 360° rotation):
 
@@ -163,7 +163,7 @@ Finally, we tested real manufacturing anomaly detection across 5 **MVTec-AD** ca
 
 1. **Never trust raw cosine drift alone for OOD safety monitoring:** Because contrastive encoders like SigLIP 2 live in a narrow cone, always normalize drift against the covariance of the normal manifold (e.g., Mahalanobis distance or empirical normal percentiles).
 2. **Shrinkage-regularized Mahalanobis is a free lunch over k-NN & OC-SVM:** On MVTec-AD, **Ledoit-Wolf Mahalanobis** beat isotropic k-NN by `+2.4` to `+3.8` AUROC and RBF One-Class SVM by `+8.0` to `+9.5` AUROC across *every* backbone, slashing FPR@95%TPR by up to `20` percentage points.
-3. **Clean benchmarks hide corruption rank-flips:** SigLIP 2 wins clean DTD by `+5.0%`, yet DINOv2 wins blurred/noisy DTD by `+5.7%` to `+7.2%`—critical for factories, outdoor robots, and dusty edge cameras.
+3. **Clean benchmarks hide corruption rank-flips:** SigLIP 2 wins clean DTD by `+5.0%`, yet DINOv2 wins blurred/noisy DTD by `+5.7%` to `+7.2%`, which is critical for factories, outdoor robots, and dusty edge cameras.
 4. **Only fine-tune when frozen features genuinely underfit:** High-LR `last_block` fine-tuning helped supervised ConvNeXt (`+4.0%` on Aircraft) and DTD textures (`+1.2%` to `+2.6%`), but *hurt* DINOv2 on low-shot Aircraft (`-4.1%`).
 5. **Empirical proof of why OpenVLA concatenates DINOv2 + SigLIP:** MVTec-AD makes their complementarity unmistakable:
    - **SigLIP 2** shines when **semantics and 360° viewpoint invariance** matter (`screw: 0.891`, `carpet: 1.000`, `DTD: 85.4%`), but struggles on **spatial rearrangement** (`cable: 0.860`, `transistor: 0.873`).

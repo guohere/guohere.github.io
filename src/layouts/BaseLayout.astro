@@ -18,7 +18,7 @@ const {
   ogType = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const pageTitle = title ? `${title} | ${SITE.title}` : `${SITE.title} | ${SITE.tagline}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
 ---
 
@@ -32,7 +32,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
     <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} — Blog`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} | Blog`} href="/rss.xml" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />

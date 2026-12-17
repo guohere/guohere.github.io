@@ -1,15 +1,15 @@
 ---
 title: 'How Sub-4-Bit CPU Inference Kernels Actually Work: LUTs, Bit-Packing & Fused Dequantization'
 titleDe: 'Wie Sub-4-Bit-CPU-Inferenzkernel wirklich funktionieren: LUTs, Bit-Packing & Fused Dequantisierung'
-description: 'Why naive 2-bit and 1-bit quantization fails to speed up CPU inference, and how real sub-4-bit kernels (T-MAC, bitnet.cpp TL1/TL2/I2_S, and llama.cpp Q2_K/TQ1_0) eliminate unpacking overhead using SIMD lookup tables—plus how the same ideas translate to Triton/CUDA on GPUs.'
-descriptionDe: 'Warum naive 2-Bit- und 1-Bit-Quantisierung auf CPUs oft langsamer ist, und wie echte Sub-4-Bit-Kernel (T-MAC, bitnet.cpp TL1/TL2/I2_S und llama.cpp Q2_K/TQ1_0) mithilfe von SIMD-Lookup-Tabellen den Unpacking-Overhead beseitigen – inklusive Brücke zu Triton/CUDA auf GPUs.'
+description: 'Why naive 2-bit and 1-bit quantization fails to speed up CPU inference, and how real sub-4-bit kernels (T-MAC, bitnet.cpp TL1/TL2/I2_S, and llama.cpp Q2_K/TQ1_0) eliminate unpacking overhead using SIMD lookup tables, plus how the same ideas translate to Triton/CUDA on GPUs.'
+descriptionDe: 'Warum naive 2-Bit- und 1-Bit-Quantisierung auf CPUs oft langsamer ist, und wie echte Sub-4-Bit-Kernel (T-MAC, bitnet.cpp TL1/TL2/I2_S und llama.cpp Q2_K/TQ1_0) mithilfe von SIMD-Lookup-Tabellen den Unpacking-Overhead beseitigen, inklusive Brücke zu Triton/CUDA auf GPUs.'
 pubDate: 2026-12-05
 category: 'Engineering'
 tags: ['Quantization', 'Sub-4-Bit Kernels', 'T-MAC', 'bitnet.cpp', 'llama.cpp', 'SIMD', 'Triton']
 featured: true
 ---
 
-In my Master’s thesis on quantization and speculative decoding at NXP Semiconductors, we trained **EAGLE-3** draft models down to **2-bit and 1-bit** with Quantization-Aware Training (QAT), recovering FP32 token acceptance rates. Yet on standard CPU runtimes, dropping from 4-bit to 2-bit or 1-bit often delivers **zero speedup—or even a slowdown**—unless you replace generic 8-bit unpacking with a **true sub-4-bit kernel**.
+In my Master’s thesis on quantization and speculative decoding at NXP Semiconductors, we trained **EAGLE-3** draft models down to **2-bit and 1-bit** with Quantization-Aware Training (QAT), recovering FP32 token acceptance rates. Yet on standard CPU runtimes, dropping from 4-bit to 2-bit or 1-bit often delivers **zero speedup (or even a slowdown)** unless you replace generic 8-bit unpacking with a **true sub-4-bit kernel**.
 
 This post breaks down **why naive sub-4-bit inference stalls on CPUs**, how state-of-the-art kernels (**T-MAC**, **`bitnet.cpp`**, and **`llama.cpp`**) solve it at the SIMD register level using official paper schematics and concise pseudocode, and how the same principles carry over to **Triton / CUDA** on GPUs.
 
@@ -19,13 +19,13 @@ This post breaks down **why naive sub-4-bit inference stalls on CPUs**, how stat
 
 During autoregressive LLM decoding (`batch = 1`), matrix-vector multiplication (GEMV) is **memory-bandwidth-bound**: moving weights from RAM into CPU registers dominates runtime. In theory, shrinking weights from 4-bit → 2-bit → 1-bit cuts memory traffic by 2×–4× and should scale throughput linearly.
 
-In practice, CPUs have **no native 1-bit, 2-bit, or 3-bit multiply-add (MAC) instructions**—hardware SIMD units operate on `int8`, `int16`, or `fp16/fp32`. Traditional mixed-precision GEMV (`mpGEMV`) therefore executes **decode-then-MAC**:
+In practice, CPUs have **no native 1-bit, 2-bit, or 3-bit multiply-add (MAC) instructions**; hardware SIMD units operate on `int8`, `int16`, or `fp16/fp32`. Traditional mixed-precision GEMV (`mpGEMV`) therefore executes **decode-then-MAC**:
 
 1. Load packed 2-bit or 3-bit weights from RAM.
 2. Bit-shift, mask, and unpack them into `int8` or `fp16` registers.
 3. Run standard `int8` dot-product (`DOT` / `VNNI`) or `fp16` FMA instructions.
 
-Below 4 bits, **step 2 (bit-manipulation & unpacking) explodes**. As Microsoft’s T-MAC benchmark demonstrates across Apple M2, Raspberry Pi 5, Jetson AGX Orin, and x86 Surface CPUs, unpacking-based `llama.cpp` stops improving below 4-bit—and even gets **~15% slower at 3-bit than 4-bit**—whereas lookup-table (LUT) kernels scale **linearly faster all the way down to 1-bit**:
+Below 4 bits, **step 2 (bit-manipulation & unpacking) explodes**. As Microsoft’s T-MAC benchmark demonstrates across Apple M2, Raspberry Pi 5, Jetson AGX Orin, and x86 Surface CPUs, unpacking-based `llama.cpp` stops improving below 4-bit (and even gets **~15% slower at 3-bit than 4-bit**), whereas lookup-table (LUT) kernels scale **linearly faster all the way down to 1-bit**:
 
 ![T-MAC vs llama.cpp Single-Thread GEMV Latency from 4-bit down to 1-bit](https://raw.githubusercontent.com/microsoft/T-MAC/main/assets/gemv_t1.png)
 
@@ -39,7 +39,7 @@ Modern CPU sub-4-bit kernels fall along two orthogonal axes: **(a) Compute parad
 
 ![Taxonomy of Sub-4-Bit Edge mpGEMM Kernels](https://paper-assets.alphaxiv.org/figures/2502.11880/x3.png)
 
-*Figure 2: The 2×2 design space of low-bit CPU `mpGEMM` kernels—contrasting `llama.cpp` (`QX_K`, `TQX_0`), `T-MAC`, and `bitnet.cpp` (`TL`, `I2_S`). Source: Wang et al., [Bitnet.cpp (arXiv:2502.11880)](https://arxiv.org/abs/2502.11880).*
+*Figure 2: The 2×2 design space of low-bit CPU `mpGEMM` kernels, contrasting `llama.cpp` (`QX_K`, `TQX_0`), `T-MAC`, and `bitnet.cpp` (`TL`, `I2_S`). Source: Wang et al., [Bitnet.cpp (arXiv:2502.11880)](https://arxiv.org/abs/2502.11880).*
 
 ![MAD vs Bit-Wise LUT vs Element-Wise LUT Computation](https://paper-assets.alphaxiv.org/figures/2502.11880/x4.png)
 
@@ -62,13 +62,13 @@ Modern CPU sub-4-bit kernels fall along two orthogonal axes: **(a) Compute parad
 
 Instead of unpacking weights and multiplying them by activations $[a_0, a_1, a_2, a_3]$ thousands of times across every output row $M$, T-MAC:
 1. **Offline (once before serving):** Decomposes an $n$-bit integer weight matrix $W$ into $n$ separate **1-bit matrices** ($W = \sum_{b=0}^{n-1} 2^b W^{(b)}$), packs every $g = 4$ weights along $K$ into a 4-bit LUT index (`0..15`), and tiles/interleaves them for sequential cache-friendly loads.
-2. **Online — Precompute LUT (tiny cost, $O(K)$):** For each group of 4 activations $[a_0, a_1, a_2, a_3]$, precompute all $2^4 = 16$ partial sums ($\pm a_0 \pm a_1 \pm a_2 \pm a_3$). Because the table is reused across **all $M$ rows** (e.g., $M = 4096$), building the LUT costs almost nothing!
-3. **Online — In-Register SIMD Lookup (`TBL` / `PSHUFB`):** Load the 16-entry `int8[16]` table directly into a **single 128-bit CPU SIMD register** (ARM NEON `vqtbl1q_s8`, or duplicated across both 128-bit lanes of a 256-bit x86 AVX2 `_mm256_shuffle_epi8` register). One single-cycle shuffle instruction performs **16 (ARM) or 32 (AVX2) 4-element dot products simultaneously—with zero multiplications!**
-4. **Online — Bit-Serial Shift-and-Add:** Combine the $n$ bit-planes using powers of two ($\text{acc}_0 + 2 \cdot \text{acc}_1 + \dots$) and multiply once by the block scale.
+2. **Online: Precompute LUT (tiny cost, $O(K)$):** For each group of 4 activations $[a_0, a_1, a_2, a_3]$, precompute all $2^4 = 16$ partial sums ($\pm a_0 \pm a_1 \pm a_2 \pm a_3$). Because the table is reused across **all $M$ rows** (e.g., $M = 4096$), building the LUT costs almost nothing!
+3. **Online: In-Register SIMD Lookup (`TBL` / `PSHUFB`):** Load the 16-entry `int8[16]` table directly into a **single 128-bit CPU SIMD register** (ARM NEON `vqtbl1q_s8`, or duplicated across both 128-bit lanes of a 256-bit x86 AVX2 `_mm256_shuffle_epi8` register). One single-cycle shuffle instruction performs **16 (ARM) or 32 (AVX2) 4-element dot products simultaneously, with zero multiplications!**
+4. **Online: Bit-Serial Shift-and-Add:** Combine the $n$ bit-planes using powers of two ($\text{acc}_0 + 2 \cdot \text{acc}_1 + \dots$) and multiply once by the block scale.
 
 ![T-MAC Offline Bit-Serial Decomposition and Online LUT Execution](https://paper-assets.alphaxiv.org/figures/2407.00088/x2.png)
 
-*Figure 4: T-MAC end-to-end architecture—offline bit-serial decomposition & tile permutation (top) paired with online LUT precomputation, SIMD table lookup, and bit-serial aggregation (bottom). Source: Wei et al., [T-MAC (EuroSys 2025, arXiv:2407.00088)](https://arxiv.org/abs/2407.00088).*
+*Figure 4: T-MAC end-to-end architecture: offline bit-serial decomposition & tile permutation (top) paired with online LUT precomputation, SIMD table lookup, and bit-serial aggregation (bottom). Source: Wei et al., [T-MAC (EuroSys 2025, arXiv:2407.00088)](https://arxiv.org/abs/2407.00088).*
 
 ![T-MAC Hardware Register-Level Execution vs llama.cpp DOT](https://paper-assets.alphaxiv.org/figures/2407.00088/x3.png)
 
@@ -119,14 +119,14 @@ for k_group in range(0, K, 4):                        # 1. Temporal-first loop a
 
 ## 4. Going Sub-2-Bit: `bitnet.cpp` (`TL1`/`TL2`) & `llama.cpp` (`TQ1_0`)
 
-Ternary weights $\{-1, 0, +1\}$ carry only $\log_2(3) \approx 1.58$ bits of information—which creates a **memory alignment dilemma**:
+Ternary weights $\{-1, 0, +1\}$ carry only $\log_2(3) \approx 1.58$ bits of information, which creates a **memory alignment dilemma**:
 - Storing each ternary weight in **2 bits** (`TQ2_0`, `I2_S`, or 2-bit T-MAC) is byte-aligned and fast, but wastes `26%` extra memory bandwidth.
 - Packing **5 trits per byte** (`llama.cpp` `TQ1_0`, since $3^5 = 243 < 256$) reaches **`1.6875 bpw`**, but requires integer divisions/multiplies by 3 to unpack every trit.
 
 **`bitnet.cpp` (`TL2`, Microsoft, Feb 2025)** solves both alignment and sub-2-bit packing simultaneously with **Signed-Unsigned Weight Splitting**:
 1. Group **3 ternary weights** together ($3^3 = 27$ combinations).
 2. Apply **mirror symmetry** ($-w$ is the negation of $+w$): `27` combinations shrink to **14 unsigned entries (`0..13`)**, which fit cleanly in a **4-bit SIMD LUT index** (`0..15`) plus **1 separate sign bit**.
-3. Store the **4-bit indices** in one packed byte array (two 4-bit nibbles per byte—perfectly aligned!) and the **1-bit signs** in a separate bitmask array (8 signs per byte—also perfectly aligned!). Total storage: **5 bits per 3 weights = `1.67 bpw`**, with **zero misaligned 5-bit loads**!
+3. Store the **4-bit indices** in one packed byte array (two 4-bit nibbles per byte, perfectly aligned!) and the **1-bit signs** in a separate bitmask array (8 signs per byte, also perfectly aligned!). Total storage: **5 bits per 3 weights = `1.67 bpw`**, with **zero misaligned 5-bit loads**!
 
 ![bitnet.cpp TL2 Signed-Unsigned Weight Splitting Workflow](https://paper-assets.alphaxiv.org/figures/2502.11880/x5.png)
 
@@ -169,7 +169,7 @@ for k in range(0, K, BLOCK_K):
 tl.store(C_ptr + offsets_c, acc.to(tl.float16))
 ```
 
-Notice the unifying principle across **both CPU and GPU**: you **never** unpack a full sub-4-bit weight matrix in RAM/HBM. Every bit stays packed until the exact instant it enters a register—where CPUs consume it via **SIMD `TBL`/`PSHUFB` table lookups** and GPUs unpack it in registers straight into **Tensor Core `dot` tiles**.
+Notice the unifying principle across **both CPU and GPU**: you **never** unpack a full sub-4-bit weight matrix in RAM/HBM. Every bit stays packed until the exact instant it enters a register, where CPUs consume it via **SIMD `TBL`/`PSHUFB` table lookups** and GPUs unpack it in registers straight into **Tensor Core `dot` tiles**.
 
 ---
 

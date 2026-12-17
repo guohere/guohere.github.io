@@ -29,7 +29,7 @@ order: 2
 
 | Model (`n_action_steps = 50`, `bf16`) | Standard (40 unseen) | Counterfactual (20×2) | `dust_haze` | `low_light` | `cam_jitter` | Loop Hz (`p95`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Scripted Expert (Oracle)** | 100.0% | 100.0% | — | — | — | — |
+| **Scripted Expert (Oracle)** | 100.0% | 100.0% | - | - | - | - |
 | **SmolVLA Baseline (5k)** | 20.0% | 5.0% | 0.0% | 0.0% | 0.0% | `81.3 Hz` (`5.61 ms`) |
 | **SmolVLA + Vision Aug (5k)** | 50.0% | 15.0% | 50.0% | 45.0% | 35.0% | `79.3 Hz` (`5.86 ms`) |
 | **SmolVLA + Vision Aug (10k)** | **70.0%** | **55.0%** *(11×)* | **60.0%** | **65.0%** | **55.0%** | **`77.8 Hz` (`5.62 ms`)** |

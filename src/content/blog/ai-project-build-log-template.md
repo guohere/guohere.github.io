@@ -9,7 +9,7 @@ tags: ['AI Engineering', 'System Design', 'Portfolio']
 featured: false
 ---
 
-> **Starter Template:** Use this structure whenever you ship a new project or milestone. Hiring managers for AI Engineer roles care deeply about *how* you make engineering trade-offs—not just final accuracy numbers.
+> **Starter Template:** Use this structure whenever you ship a new project or milestone. Hiring managers for AI Engineer roles care deeply about *how* you make engineering trade-offs, not just final accuracy numbers.
 
 ## 1. Context & Problem
 

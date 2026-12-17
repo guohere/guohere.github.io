@@ -33,7 +33,7 @@ order: 4
 
 | Model Variant | Overall Acc (%) | Macro-F1 (%) | Look-Alike Acc (%) | JSON Valid (%) | Peak VRAM (GB) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Random Baseline (7 classes) | 14.3 | 14.3 | 14.3 | — | — |
+| Random Baseline (7 classes) | 14.3 | 14.3 | 14.3 | - | - |
 | `zero_shot_bf16` | 29.1 | 21.1 | 27.7 | 100.0 | 8.93 |
 | `finetuned_bf16` | **43.6** | **40.5** | **46.8** | **100.0** | 8.94 |
 | `finetuned_int8` *(LLM.int8)* | **41.8** | **38.3** | **44.7** | **100.0** | ~5.0 |
@@ -44,5 +44,5 @@ order: 4
 ## Key Engineering Findings
 
 1. **Solving Majority-Class Collapse (`4.7×` Macro-F1 Gain):** Unweighted SFT with verbose summaries collapsed to `8.7%` Macro-F1. Capping summaries to `≤ 12` words, adding class-balanced oversampling, and adapting `visual.merger` lifted Macro-F1 to **`40.5%`** and Look-Alike Pair Accuracy by **+19.1 pts** (`27.7% → 46.8%`).
-2. **Root-Cause Diagnosis of 4-Bit VLM Collapse:** Building `inspect_quantized_layers()` uncovered that in `transformers v5`, `llm_int8_skip_modules=["visual"]` missed Qwen3-VL’s nested `model.visual` path—accidentally quantizing all **104 ViT + projector layers** to 4-bit NF4 (`-16.3 pts` accuracy). Fixing the skip list verified exact mixed-precision partitioning (`104` ViT layers in BF16, `252` LLM layers in INT4), and native **4-bit QLoRA** converged cleanly (`eval_loss: 0.3128 → 0.1715`).
+2. **Root-Cause Diagnosis of 4-Bit VLM Collapse:** Building `inspect_quantized_layers()` uncovered that in `transformers v5`, `llm_int8_skip_modules=["visual"]` missed Qwen3-VL’s nested `model.visual` path, accidentally quantizing all **104 ViT + projector layers** to 4-bit NF4 (`-16.3 pts` accuracy). Fixing the skip list verified exact mixed-precision partitioning (`104` ViT layers in BF16, `252` LLM layers in INT4), and native **4-bit QLoRA** converged cleanly (`eval_loss: 0.3128 → 0.1715`).
 3. **INT8 Sweet Spot:** `LLM.int8()` retained **95.9% of BF16 accuracy** (`41.8%` vs. `43.6%`) and **94.6% of Macro-F1** (`38.3%` vs. `40.5%`) with **100.0% JSON schema validity**.

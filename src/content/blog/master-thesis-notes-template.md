@@ -1,7 +1,7 @@
 ---
 title: 'Master Thesis Notes: Quantization & Speculative Decoding (EAGLE-3) for Edge AI'
 titleDe: 'Notizen zur Masterarbeit: Quantisierung & Speculative Decoding (EAGLE-3) für Edge AI'
-description: 'Visual and concise notes from my Master’s thesis at NXP Semiconductors: how EAGLE-3 speculative decoding, RTN quantization, and QAT (STE) work—with original paper figures, clean pseudocode, and source references.'
+description: 'Visual and concise notes from my Master’s thesis at NXP Semiconductors: how EAGLE-3 speculative decoding, RTN quantization, and QAT (STE) work, with original paper figures, clean pseudocode, and source references.'
 descriptionDe: 'Kompakte und visuelle Notizen zu meiner Masterarbeit bei NXP Semiconductors: wie EAGLE-3 Speculative Decoding, RTN-Quantisierung und QAT (STE) funktionieren – mit Originalgrafiken, Pseudocode und Quellen.'
 pubDate: 2026-11-24
 updatedDate: 2026-12-04
@@ -12,7 +12,7 @@ featured: true
 
 ## 1. Why Study Quantization + Speculative Decoding Together?
 
-Both **quantization** and **speculative decoding** speed up LLM inference, yet combining them naively on edge CPUs can actually slow down generation. Once the target model is quantized (e.g., W4A8 or W8A8), its memory bottleneck shrinks—so any extra draft latency or drop in token acceptance rate immediately erodes net throughput.
+Both **quantization** and **speculative decoding** speed up LLM inference, yet combining them naively on edge CPUs can actually slow down generation. Once the target model is quantized (e.g., W4A8 or W8A8), its memory bottleneck shrinks, so any extra draft latency or drop in token acceptance rate immediately erodes net throughput.
 
 In my Master’s thesis at **NXP Semiconductors**, I evaluated **Qwen3-1.7B** and **Llama-3.2-1B-Instruct** paired with **EAGLE-3** drafts across an independent target (FP32 → 2-bit) and draft (FP32 → 1-bit) precision matrix on **ONNX Runtime**.
 
@@ -20,11 +20,11 @@ In my Master’s thesis at **NXP Semiconductors**, I evaluated **Qwen3-1.7B** an
 
 ## 2. How EAGLE-3 Speculative Decoding Works
 
-Standard decoding runs the full LLM once per token. Speculative decoding pairs it with a tiny **draft head** that guesses $K$ future tokens cheaply, while the **target model** verifies all $K$ tokens in **one parallel forward pass**—guaranteeing a mathematically lossless output distribution via rejection sampling ($\alpha(x_i) = \min(1, p(x_i)/q(x_i))$).
+Standard decoding runs the full LLM once per token. Speculative decoding pairs it with a tiny **draft head** that guesses $K$ future tokens cheaply, while the **target model** verifies all $K$ tokens in **one parallel forward pass**, guaranteeing a mathematically lossless output distribution via rejection sampling ($\alpha(x_i) = \min(1, p(x_i)/q(x_i))$).
 
 Compared to earlier EAGLE-1/2, **EAGLE-3** introduces two core ideas:
 - **Multi-layer feature fusion (`FC`):** Fuses low-, mid-, and high-level target hidden states $[l, m, h]$ into a richer vector $g$, instead of relying only on the top layer.
-- **Training-Time Test (TTT):** Drops feature-regression loss and unrolls $K$ draft steps during training—feeding the draft model’s own outputs ($a_I, a_{\text{do}}, \dots$) back into itself—so multi-step acceptance stays high and scales with training data.
+- **Training-Time Test (TTT):** Drops feature-regression loss and unrolls $K$ draft steps during training (feeding the draft model’s own outputs $a_I, a_{\text{do}}, \dots$ back into itself), so multi-step acceptance stays high and scales with training data.
 
 ![EAGLE-3 Inference Pipeline Diagram](https://arxiv.org/html/2503.01840v1/method.png)
 
@@ -93,7 +93,7 @@ def rtn_quantize(W, bits=4, group_size=128):
     return Q, scale
 ```
 
-*Note:* Group-wise RTN works well at **INT8 / INT4**, where outliers are isolated—but at **≤ 2 bits** on tiny draft models, uniform rounding error overwhelms the representation, which is why **QAT** becomes necessary. Source: Gholami et al. ([arXiv:2103.13630](https://arxiv.org/abs/2103.13630)).
+*Note:* Group-wise RTN works well at **INT8 / INT4**, where outliers are isolated, but at **≤ 2 bits** on tiny draft models, uniform rounding error overwhelms the representation, which is why **QAT** becomes necessary. Source: Gholami et al. ([arXiv:2103.13630](https://arxiv.org/abs/2103.13630)).
 
 ---
 
@@ -133,6 +133,6 @@ def fake_quantize_ste(w, bits=4):
 
 ## References
 
-1. Y. Li, F. Wei, C. Zhang, H. Zhang, *EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test*, NeurIPS 2025 — [arXiv:2503.01840](https://arxiv.org/abs/2503.01840) · [GitHub](https://github.com/SafeAILab/EAGLE).
-2. Y. Leviathan, M. Kalman, Y. Matias, *Fast Inference from Transformers via Speculative Decoding*, ICML 2023 — [arXiv:2211.17192](https://arxiv.org/abs/2211.17192).
-3. A. Gholami, S. Kim, Z. Dong, Z. Yao, M. W. Mahoney, K. Keutzer, *A Survey of Quantization Methods for Efficient Neural Network Inference*, 2021 — [arXiv:2103.13630](https://arxiv.org/abs/2103.13630).
+1. Y. Li, F. Wei, C. Zhang, H. Zhang, *EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test*, NeurIPS 2025: [arXiv:2503.01840](https://arxiv.org/abs/2503.01840) · [GitHub](https://github.com/SafeAILab/EAGLE).
+2. Y. Leviathan, M. Kalman, Y. Matias, *Fast Inference from Transformers via Speculative Decoding*, ICML 2023: [arXiv:2211.17192](https://arxiv.org/abs/2211.17192).
+3. A. Gholami, S. Kim, Z. Dong, Z. Yao, M. W. Mahoney, K. Keutzer, *A Survey of Quantization Methods for Efficient Neural Network Inference*, 2021: [arXiv:2103.13630](https://arxiv.org/abs/2103.13630).

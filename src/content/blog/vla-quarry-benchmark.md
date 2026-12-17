@@ -10,7 +10,7 @@ tags: ['VLA', 'SmolVLA', '3D BEV Fusion', 'LiDAR & 4D Radar', 'TensorRT', 'MuJoC
 featured: true
 ---
 
-Most Vision-Language-Action (VLA) demos evaluate policies on bright, vibration-free tabletop scenes where visual shortcuts easily masquerade as genuine language grounding. Industrial field robots—excavators, quarry loaders, and factory manipulators—never get those conditions. They operate through opaque dust plumes, pitch-dark night shifts, cab vibration, and shifting natural-language instructions.
+Most Vision-Language-Action (VLA) demos evaluate policies on bright, vibration-free tabletop scenes where visual shortcuts easily masquerade as genuine language grounding. Industrial field robots (excavators, quarry loaders, and factory manipulators) never get those conditions. They operate through opaque dust plumes, pitch-dark night shifts, cab vibration, and shifting natural-language instructions.
 
 To study both **language-conditioned robotic control (v1.0)** and **weather-robust 3D multi-sensor perception for edge deployment (v2.0)** in one reproducible codebase, I built **[`vla-quarry-benchmark`](https://github.com/guohere/vla-quarry-benchmark)** using **MuJoCo**, **Hugging Face LeRobot (`SmolVLA`, 450M)**, **PyTorch**, **ONNX Runtime**, and **TensorRT 10**. All checkpoints, full-HD rollout videos, and the 160-episode dataset are hosted on Hugging Face Hub at [`deepfakehiddenlayer/vla-quarry-smolvla`](https://huggingface.co/deepfakehiddenlayer/vla-quarry-smolvla).
 
@@ -25,7 +25,7 @@ To study both **language-conditioned robotic control (v1.0)** and **weather-robu
 A useful robotics benchmark needs to separate **memorized trajectories** from **grounded, robust policies**. Every v1.0 checkpoint is evaluated across four structured axes:
 
 1. **Standard Generalization:** 40 unseen randomized material pile layouts across 4 canonical `(material, hopper)` tasks.
-2. **Counterfactual Prompt Grounding:** 20 identical initial scenes evaluated twice under contrasting natural-language prompts—counting a scene correct **only if both** prompts succeed with zero wrong-material or wrong-hopper contamination.
+2. **Counterfactual Prompt Grounding:** 20 identical initial scenes evaluated twice under contrasting natural-language prompts, counting a scene correct **only if both** prompts succeed with zero wrong-material or wrong-hopper contamination.
 3. **Real-Time Control Loop Timing:** Wall-clock `mean` and `p95` inference latency (ms) and effective closed-loop control throughput (Hz).
 4. **Harsh-Environment Visual Robustness Sweep:** Controlled degradation across `clean`, `dust_haze`, `low_light`, and `cam_jitter` (`severity = 1.0`).
 
@@ -97,12 +97,12 @@ Scaling domain-randomized training from `5,000` to `10,000` steps transformed bo
 
 | Model (`n_action_steps = 50`, `bf16`) | Standard Success (40 unseen) | Counterfactual Switch Acc (20×2) | Mean Steps to Success | Mean Latency | p95 Latency | Loop Hz |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Scripted Expert (Oracle)** | 100.0% *(40/40)* | 100.0% | ~185 | — | — | — |
+| **Scripted Expert (Oracle)** | 100.0% *(40/40)* | 100.0% | ~185 | - | - | - |
 | **SmolVLA Baseline (5k steps)** | 20.0% | 5.0% | 176.4 | 12.30 ms | 5.61 ms | **81.3 Hz** |
-| **SmolVLA + Vision Aug (5k steps)** | 50.0% | 15.0% | — | 12.61 ms | 5.86 ms | **79.3 Hz** |
+| **SmolVLA + Vision Aug (5k steps)** | 50.0% | 15.0% | - | 12.61 ms | 5.86 ms | **79.3 Hz** |
 | **SmolVLA + Vision Aug (10k steps)** | **70.0%** | **55.0%** *(11/20)* | **172.7** | 12.86 ms | 5.62 ms | **77.8 Hz** |
 
-Look closely at **Counterfactual Switch Accuracy**: at `5k` steps (~5 epochs), paired switching was only `15.0%` because even independent `50%` rollouts cap paired accuracy at $0.50^2 = 25\%$. Doubling training to **`10k` steps** unlocked genuine language conditioning—jumping **11× over baseline (`5.0% → 55.0%`, 11/20 strict pairs)**—while lifting clean per-task generalization across all four `(material, hopper)` pairs (`grey/left: 70%`, `grey/right: 60%`, `red/left: 70%`, `red/right: 80%`).
+Look closely at **Counterfactual Switch Accuracy**: at `5k` steps (~5 epochs), paired switching was only `15.0%` because even independent `50%` rollouts cap paired accuracy at $0.50^2 = 25\%$. Doubling training to **`10k` steps** unlocked genuine language conditioning, jumping **11× over baseline (`5.0% → 55.0%`, 11/20 strict pairs)** while lifting clean per-task generalization across all four `(material, hopper)` pairs (`grey/left: 70%`, `grey/right: 60%`, `red/left: 70%`, `red/right: 80%`).
 
 ### 3.2 Harsh-Environment Visual Robustness Sweep (`severity = 1.0`)
 
@@ -221,7 +221,7 @@ Because `QuarryBEVFusionNet` uses strictly static-shape ops (`grid_sample` + vec
 | Backend (`batch = 1`, CUDA GPU) | Mean Latency | p95 Latency | Throughput | Speedup vs. FP32 | Max Occ Logit Diff | 3D Voxel Agreement |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **PyTorch FP32 (Eager)** | 6.47 ms | 6.56 ms | 154.5 FPS | 1.00× | 0.0000 | 100.0% |
-| **PyTorch FP16 (AMP)** | 9.11 ms | 9.24 ms | 109.8 FPS | 0.71× *(launch-bound)* | — | 100.0% |
+| **PyTorch FP16 (AMP)** | 9.11 ms | 9.24 ms | 109.8 FPS | 0.71× *(launch-bound)* | - | 100.0% |
 | **ONNX Runtime (CUDA EP)** | 3.14 ms | 3.23 ms | 318.2 FPS | 2.06× | 0.0048 | 100.0% |
 | **TensorRT 10 FP16 (Native)** | **1.25 ms** | **1.26 ms** | **798.2 FPS** | **5.17×** | 0.0055 | **100.0%** |
 
@@ -233,7 +233,7 @@ The most valuable lessons from building v1.0 and v2.0 came from diagnosing subtl
 
 1. **AMP FP16/BF16 CenterNet Focal-Loss `(-inf) * 0 = NaN`:** Calling `torch.clamp(sigmoid(hm_logits), max=1.0 - 1e-4)` inside `torch.amp.autocast` silently rounded `0.9999` to exact **`1.0`** in both FP16 (largest `< 1` is `0.9995`) and BF16 (`0.9961`). Once positive peaks grew confident around epoch 15, `log(1 - 1) * 0` produced `NaN`. Moving `MultitaskBEVLoss` outside `autocast` in FP32 and rewriting focal loss in log-space via `F.logsigmoid(logits)` and `F.logsigmoid(-logits)` fixed it permanently (unit-tested at `±20.0` logits).
 2. **`BatchNorm2d` Zero-Poisoning Made `low_light` Beat `clean`:** Passing zeroed `overhead_rgb` through the shared `CameraBEVEncoder.stem` poisoned `BatchNorm2d` running stats toward dark tensors, making `low_light` outperform `clean` by `+6.6 pp`! Skipping `overhead_rgb` in ego-camera mode and moving modality dropout to **feature level** (post-BN) immediately restored the physical weather hierarchy.
-3. **Honest Capacity-vs-Data Result (`naive_fusion` 65.0% vs. `gated_fusion` 63.4%):** Even though `gated_fusion` reached a lower training loss (`0.2748` vs. `0.2953`), `naive_fusion` generalized `+1.6 pp` better on test (`+7.3 pp` on clean rock mIoU). On a 60-episode dataset, the extra `+202k` gating/denoising parameters slightly overfit, whereas simple BEV concat + `15%` feature-level dropout acted as stronger regularization—while `gated_fusion` uniquely provided monotonic, label-free sensor-health monitoring (`Camera: 0.391 → 0.329`, `Radar: 0.138 → 0.175`) critical for safety diagnostics.
+3. **Honest Capacity-vs-Data Result (`naive_fusion` 65.0% vs. `gated_fusion` 63.4%):** Even though `gated_fusion` reached a lower training loss (`0.2748` vs. `0.2953`), `naive_fusion` generalized `+1.6 pp` better on test (`+7.3 pp` on clean rock mIoU). On a 60-episode dataset, the extra `+202k` gating/denoising parameters slightly overfit, whereas simple BEV concat + `15%` feature-level dropout acted as stronger regularization, while `gated_fusion` uniquely provided monotonic, label-free sensor-health monitoring (`Camera: 0.391 → 0.329`, `Radar: 0.138 → 0.175`) critical for safety diagnostics.
 4. **Why Eager PyTorch FP16 (`9.11 ms`) Was Slower Than FP32 (`6.47 ms`) at `batch = 1`:** A compact `2.11M`-param BEV CNN at `batch = 1` is dominated by CPU kernel-launch and Python AMP dispatch overhead rather than Tensor Core FLOPs. Static-shape **TensorRT 10 FP16** fused Conv+BN+SiLU layers and removed Python dispatch, delivering **`1.25 ms` (`798.2 FPS`, `5.17×`)** with **`100.0%`** 3D voxel agreement.
 5. **TensorRT 10 API Migration:** TensorRT 10 removed both `NetworkDefinitionCreationFlag.EXPLICIT_BATCH` and `builder.platform_has_fast_fp16`; guarding both with `hasattr`/`getattr` and using `execute_async_v3` with raw PyTorch CUDA pointers enabled clean zero-`pycuda` benchmarking across TRT 8/9/10.
 

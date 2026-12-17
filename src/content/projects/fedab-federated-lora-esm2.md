@@ -18,7 +18,7 @@ order: 3
 
 ## Problem Statement
 
-Pharmaceutical companies hold proprietary therapeutic antibody sequences that cannot leave internal data silos, yet isolated local datasets struggle to generalize to novel germline clusters. **FedAb** evaluates whether **Federated LoRA fine-tuning** of the `facebook/esm2_t30_150M_UR50D` protein language model can deliver strong, calibrated antibody developability screening across non-IID pharma cohorts with auditable privacy guarantees—engineered to train on a single 16 GB T4 GPU and run candidate triage on CPU.
+Pharmaceutical companies hold proprietary therapeutic antibody sequences that cannot leave internal data silos, yet isolated local datasets struggle to generalize to novel germline clusters. **FedAb** evaluates whether **Federated LoRA fine-tuning** of the `facebook/esm2_t30_150M_UR50D` protein language model can deliver strong, calibrated antibody developability screening across non-IID pharma cohorts with auditable privacy guarantees, engineered to train on a single 16 GB T4 GPU and run candidate triage on CPU.
 
 ## System Architecture & Governance
 
@@ -45,4 +45,4 @@ Pharmaceutical companies hold proprietary therapeutic antibody sequences that ca
 ## Key Takeaways
 
 1. **FedProx Stabilizes Non-IID Drift:** While `FedAvg` test loss degraded after Round 3 (`0.451 → 0.527`), `FedProx (mu = 0.05)` reduced test loss monotonically through Round 8 (`0.801 → 0.441`) and cut calibration error in half (`0.0505` vs. `0.1066` Local-Only).
-2. **Multi-Metric Evaluation Under DP Noise:** High DP noise ($\sigma \ge 0.5$) collapses predictions toward the majority class (`82.12%`), making accuracy/ECE appear strong while true discrimination (`AUROC`, `Spearman`) degrades—proving why multi-metric reporting is essential in clinical screening.
+2. **Multi-Metric Evaluation Under DP Noise:** High DP noise ($\sigma \ge 0.5$) collapses predictions toward the majority class (`82.12%`), making accuracy/ECE appear strong while true discrimination (`AUROC`, `Spearman`) degrades, proving why multi-metric reporting is essential in clinical screening.

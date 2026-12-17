@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: `${SITE.title} — Blog`,
+    title: `${SITE.title} | Blog`,
     description: SITE.description,
     site: context.site ?? SITE.url,
     items: posts.map((post) => ({

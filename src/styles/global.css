@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Design System — Editorial Technical Portfolio & Blog
+   Design System: Editorial Technical Portfolio & Blog
    Vanilla CSS with custom properties, light/dark themes, and prose styles.
    ========================================================================== */
 
 :root {
-  /* Palette — Warm Alabaster & Precision Cobalt */
+  /* Palette: Warm Alabaster & Precision Cobalt */
   --bg: #fafaf8;
   --surface: #ffffff;
   --surface-subtle: #f3f2ee;

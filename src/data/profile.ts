@@ -29,7 +29,7 @@ export const SITE = {
   title: 'Xusheng Guo',
   tagline: 'AI Engineer & M.Sc. AI Student',
   description:
-    'Personal website and technical blog of Xusheng Guo — M.Sc. Artificial Intelligence student at OTH Amberg-Weiden and Master thesis researcher at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), RAG, and Edge Robotics.',
+    'Personal website and technical blog of Xusheng Guo, M.Sc. Artificial Intelligence student at OTH Amberg-Weiden and Master thesis researcher at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), RAG, and Edge Robotics.',
   url: 'https://guohere.github.io',
   author: 'Xusheng Guo',
   email: 'xusheng.guo@web.de',
@@ -104,8 +104,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const EXPERIENCE: ExperienceItem[] = [
   {
     role: {
-      en: "Master's Thesis — Edge AI Research",
-      de: 'Masterarbeit — Edge-AI-Forschung',
+      en: "Master's Thesis: Edge AI Research",
+      de: 'Masterarbeit: Edge-AI-Forschung',
     },
     organization: 'NXP Semiconductors',
     subtitle: {
@@ -126,22 +126,22 @@ export const EXPERIENCE: ExperienceItem[] = [
         label: { en: 'Quantization-Aware Training', de: 'Quantization-Aware Training (QAT)' },
         text: {
           en: 'Extended the vLLM Speculators framework with QAT (fake quantization, straight-through estimator) and trained EAGLE-3 drafts down to 1-bit, recovering the acceptance rate of FP32 drafts where post-training quantization loses up to 80%.',
-          de: 'Erweiterte das vLLM-Speculators-Framework um QAT (Fake Quantization, Straight-Through Estimator) und trainierte EAGLE-3-Drafts bis auf 1-Bit – wodurch die Akzeptanzrate von FP32-Drafts wiederhergestellt wurde, wo Post-Training-Quantisierung bis zu 80 % verliert.',
+          de: 'Erweiterte das vLLM-Speculators-Framework um QAT (Fake Quantization, Straight-Through Estimator) und trainierte EAGLE-3-Drafts bis auf 1-Bit, wodurch die Akzeptanzrate von FP32-Drafts wiederhergestellt wurde, wo Post-Training-Quantisierung bis zu 80 % verliert.',
         },
       },
       {
         label: { en: 'Edge Inference Optimization', de: 'Edge-Inferenzoptimierung' },
         text: {
           en: 'Quantized models to W8A8/W4A8 with RTN and GPTQ via Olive, pruned the draft’s LM head from 128k to 32k tokens, turning a slowdown on quantized targets into a 1.10–1.33× speed-up and reaching up to 6.6× end-to-end throughput over FP32 on CPU.',
-          de: 'Quantisierte Modelle mit RTN und GPTQ über Olive auf W8A8/W4A8, prunte den Draft-LM-Head von 128k auf 32k Tokens und wandelte eine Verlangsamung auf quantisierten Zielmodellen in eine 1,10–1,33× Beschleunigung um – bis zu 6,6× End-to-End-Durchsatz gegenüber FP32 auf der CPU.',
+          de: 'Quantisierte Modelle mit RTN und GPTQ über Olive auf W8A8/W4A8, prunte den Draft-LM-Head von 128k auf 32k Tokens und wandelte eine Verlangsamung auf quantisierten Zielmodellen in eine 1,10–1,33× Beschleunigung um, mit bis zu 6,6× End-to-End-Durchsatz gegenüber FP32 auf der CPU.',
         },
       },
     ],
   },
   {
     role: {
-      en: 'Student Assistant — Automobile Team',
-      de: 'Studentische Hilfskraft — Automobile Team',
+      en: 'Student Assistant, Automobile Team',
+      de: 'Studentische Hilfskraft, Automobile Team',
     },
     organization: 'OTH Amberg-Weiden',
     location: { en: 'Germany', de: 'Deutschland' },
