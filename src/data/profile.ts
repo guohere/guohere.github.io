@@ -29,7 +29,7 @@ export const SITE = {
   title: 'Xusheng Guo',
   tagline: 'AI Engineer · Edge LLMs, Quantization & Embodied Robotics',
   description:
-    'Personal website and technical blog of Xusheng Guo, M.Sc. Artificial Intelligence student at OTH Amberg-Weiden and Master thesis researcher at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), VLA Robotics, and Edge AI.',
+    'Personal website and technical blog of Xusheng Guo, M.Sc. in Artificial Intelligence graduate (OTH Amberg-Weiden) who completed a Master’s thesis at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), VLA Robotics, and Edge AI.',
   url: 'https://guohere.github.io',
   author: 'Xusheng Guo',
   email: 'xusheng.guo@web.de',
@@ -48,8 +48,8 @@ export const ABOUT = {
     de: 'KI-Ingenieur · Edge-LLMs, Quantisierung & Robotik-KI',
   },
   summary: {
-    en: 'M.Sc. Artificial Intelligence student at OTH Amberg-Weiden, finishing my Master’s thesis at NXP Semiconductors on quantization and speculative decoding (EAGLE-3) for edge LLMs. Here I share flagship engineering projects, architecture breakdowns, and study notes.',
-    de: 'M.Sc.-Student der Künstlichen Intelligenz an der OTH Amberg-Weiden und Masterand bei NXP Semiconductors im Bereich Quantisierung und Speculative Decoding (EAGLE-3) für Edge-LLMs. Hier teile ich ausgewählte Projekte, Architektur-Analysen und Lernnotizen.',
+    en: 'M.Sc. in Artificial Intelligence graduate (OTH Amberg-Weiden), having completed my Master’s thesis at NXP Semiconductors on quantization and speculative decoding (EAGLE-3) for edge LLMs. Actively seeking full-time AI / ML Engineer roles, and sharing flagship engineering projects, architecture breakdowns, and study notes here.',
+    de: 'Absolvent des Masterstudiengangs Künstliche Intelligenz (M.Sc., OTH Amberg-Weiden) mit abgeschlossener Masterarbeit bei NXP Semiconductors zu Quantisierung und Speculative Decoding (EAGLE-3) für Edge-LLMs. Auf der Suche nach einer Vollzeitstelle im Bereich AI / ML Engineering; hier teile ich ausgewählte Projekte, Architektur-Analysen und Lernnotizen.',
   },
 } as const;
 

@@ -7,7 +7,7 @@ period: 'May 2026 – Nov 2026'
 periodDe: 'Mai 2026 – Nov. 2026'
 role: 'Master’s Thesis · NXP Semiconductors'
 roleDe: 'Masterarbeit · NXP Semiconductors'
-status: 'Research'
+status: 'Completed'
 metrics: 'Up to 6.6× end-to-end CPU throughput over FP32; 1-bit QAT draft matches FP32 acceptance rate'
 metricsDe: 'Bis zu 6,6× End-to-End-CPU-Durchsatz gegenüber FP32; 1-Bit-QAT-Draft erreicht FP32-Akzeptanzrate'
 tags: ['Quantization (QAT / GPTQ / RTN)', 'EAGLE-3', 'ONNX Runtime', 'vLLM Speculators', 'Olive', 'Edge AI']
