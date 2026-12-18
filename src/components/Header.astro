@@ -11,13 +11,12 @@ const navItems = [
   { href: '/', en: 'Home', de: 'Startseite' },
   { href: '/blog/', en: 'Blog', de: 'Blog' },
   { href: '/projects/', en: 'Projects', de: 'Projekte' },
-  { href: '/#experience', en: 'Experience', de: 'Erfahrung' },
-  { href: '/#contact', en: 'Contact', de: 'Kontakt' },
+  { href: '/experience/', en: 'Experience', de: 'Erfahrung' },
+  { href: '/contact/', en: 'Contact', de: 'Kontakt' },
 ];
 
 function isActive(href: string, path: string): boolean {
   if (href === '/') return path === '/' || path === '';
-  if (href.startsWith('/#')) return false;
   return path.startsWith(href);
 }
 ---

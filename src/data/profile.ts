@@ -27,9 +27,9 @@ export interface SkillGroup {
 
 export const SITE = {
   title: 'Xusheng Guo',
-  tagline: 'AI Engineer & M.Sc. AI Student',
+  tagline: 'AI Engineer · Edge LLMs, Quantization & Embodied Robotics',
   description:
-    'Personal website and technical blog of Xusheng Guo, M.Sc. Artificial Intelligence student at OTH Amberg-Weiden and Master thesis researcher at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), RAG, and Edge Robotics.',
+    'Personal website and technical blog of Xusheng Guo, M.Sc. Artificial Intelligence student at OTH Amberg-Weiden and Master thesis researcher at NXP Semiconductors focusing on LLM Quantization, Speculative Decoding (EAGLE-3), VLA Robotics, and Edge AI.',
   url: 'https://guohere.github.io',
   author: 'Xusheng Guo',
   email: 'xusheng.guo@web.de',
@@ -44,12 +44,12 @@ export const SITE = {
 
 export const ABOUT = {
   greeting: {
-    en: 'Welcome to my main page.',
-    de: 'Willkommen auf meiner Hauptseite.',
+    en: 'AI Engineer · Edge LLMs, Quantization & Embodied Robotics',
+    de: 'KI-Ingenieur · Edge-LLMs, Quantisierung & Robotik-KI',
   },
   summary: {
-    en: 'I am an M.Sc. Artificial Intelligence student at OTH Amberg-Weiden, currently finishing my Master’s thesis at NXP Semiconductors on quantization and speculative decoding (EAGLE-3) for edge LLMs. Here I share my projects, thesis knowledge summaries, and engineering notes.',
-    de: 'Ich studiere Künstliche Intelligenz (M.Sc.) an der OTH Amberg-Weiden und schreibe derzeit meine Masterarbeit bei NXP Semiconductors über Quantisierung und Speculative Decoding (EAGLE-3) für Edge-LLMs. Hier teile ich meine Projekte, Wissenszusammenfassungen zur Masterarbeit und technische Notizen.',
+    en: 'M.Sc. Artificial Intelligence student at OTH Amberg-Weiden, finishing my Master’s thesis at NXP Semiconductors on quantization and speculative decoding (EAGLE-3) for edge LLMs. Here I share flagship engineering projects, architecture breakdowns, and study notes.',
+    de: 'M.Sc.-Student der Künstlichen Intelligenz an der OTH Amberg-Weiden und Masterand bei NXP Semiconductors im Bereich Quantisierung und Speculative Decoding (EAGLE-3) für Edge-LLMs. Hier teile ich ausgewählte Projekte, Architektur-Analysen und Lernnotizen.',
   },
 } as const;
 

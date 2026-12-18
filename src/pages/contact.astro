@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Comments from '../components/Comments.astro';
+import { SITE } from '../data/profile';
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with Xusheng Guo for AI Engineer, Edge AI, Machine Learning, or Embodied Robotics roles."
+>
+  <section class="section">
+    <div class="container">
+      <div class="contact-panel card">
+        <div>
+          <p class="section-eyebrow">
+            <span class="lang-en">Get in Touch</span>
+            <span class="lang-de">Kontaktaufnahme</span>
+          </p>
+          <h1 class="page-title">
+            <span class="lang-en">Connect</span>
+            <span class="lang-de">Kontakt</span>
+          </h1>
+          <p class="contact-copy">
+            <span class="lang-en">
+              {SITE.languages.en}. Full CV available upon request. Happy to chat about AI Engineer, Edge AI,
+              Quantization, or Robotics ML roles.
+            </span>
+            <span class="lang-de">
+              {SITE.languages.de}. Vollständiger Lebenslauf auf Anfrage. Ich freue mich über den Austausch zu Stellen als
+              AI Engineer, Edge AI oder Machine Learning Engineer.
+            </span>
+          </p>
+        </div>
+
+        <div class="contact-actions">
+          <a href={`mailto:${SITE.email}`} class="btn btn--primary">
+            {SITE.email}
+          </a>
+          <div class="contact-socials">
+            <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-wrap">
+        <Comments
+          compact={true}
+          mapping="specific"
+          term="homepage-guestbook"
+          headingEn="Leave a Like or Comment"
+          headingDe="Feedback & Reaktionen"
+          subEn="Enjoyed my projects or notes? Drop a quick reaction or say hello using GitHub."
+          subDe="Gefallen dir meine Projekte oder Beiträge? Hinterlasse gerne eine Reaktion oder Nachricht über GitHub."
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.6vw, 2.6rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .contact-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .contact-copy {
+    margin: 0.7rem 0 0;
+    max-width: 560px;
+    color: var(--ink-secondary);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .contact-socials {
+    display: flex;
+    gap: 1.15rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .feedback-wrap {
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 720px) {
+    .contact-panel {
+      padding: 1.5rem;
+    }
+  }
+</style>

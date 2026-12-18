@@ -11,7 +11,7 @@ status: 'Completed'
 metrics: '250 validated circuits from 660+ arXiv papers · 88% detection precision · 75% VRAM reduction'
 metricsDe: '250 validierte Schaltpläne aus 660+ arXiv-Papern · 88 % Erkennungspräzision · 75 % VRAM-Reduktion'
 tags: ['YOLOv8', 'Qwen2-VL-7B', 'NF4 Quantization', 'CoT Prompting', 'Python', 'Computer Vision']
-featured: true
+featured: false
 order: 6
 ---
 

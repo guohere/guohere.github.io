@@ -1,0 +1,310 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EXPERIENCE, EDUCATION, SKILL_GROUPS, INTERESTS } from '../data/profile';
+---
+
+<BaseLayout
+  title="Experience"
+  description="Industry research at NXP Semiconductors, robotics engineering at OTH Amberg-Weiden, M.Sc. AI education, and core technical stack of Xusheng Guo."
+>
+  <!-- Work & Thesis Experience -->
+  <section class="section">
+    <div class="container">
+      <header class="page-header">
+        <p class="section-eyebrow">
+          <span class="lang-en">Thesis &amp; Industry</span>
+          <span class="lang-de">Masterarbeit &amp; Praxis</span>
+        </p>
+        <h1 class="page-title">
+          <span class="lang-en">Experience &amp; Background</span>
+          <span class="lang-de">Erfahrung &amp; Werdegang</span>
+        </h1>
+      </header>
+
+      <div class="timeline-stack">
+        {EXPERIENCE.map((item) => (
+          <div class="card timeline-card">
+            <div class="timeline-head">
+              <div>
+                <h2 class="timeline-role">
+                  <span class="lang-en">{item.role.en}</span>
+                  <span class="lang-de">{item.role.de}</span>
+                </h2>
+                <p class="timeline-org">
+                  {item.organization} ·
+                  <span class="lang-en">{item.location.en}</span>
+                  <span class="lang-de">{item.location.de}</span>
+                </p>
+              </div>
+              <span class="timeline-period">
+                <span class="lang-en">{item.period.en}</span>
+                <span class="lang-de">{item.period.de}</span>
+              </span>
+            </div>
+            {item.subtitle && (
+              <p class="timeline-subtitle">
+                <span class="lang-en">{item.subtitle.en}</span>
+                <span class="lang-de">{item.subtitle.de}</span>
+              </p>
+            )}
+            <ul class="timeline-list">
+              {item.highlights.map((h) => (
+                <li>
+                  <span class="lang-en">
+                    <strong>{h.label.en}:</strong> {h.text.en}
+                  </span>
+                  <span class="lang-de">
+                    <strong>{h.label.de}:</strong> {h.text.de}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-header section-header--sm">
+        <div>
+          <p class="section-eyebrow">
+            <span class="lang-en">Academic Background</span>
+            <span class="lang-de">Akademischer Werdegang</span>
+          </p>
+          <h2 class="section-title section-title--md">
+            <span class="lang-en">Education</span>
+            <span class="lang-de">Ausbildung</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {EDUCATION.map((edu) => (
+          <div class="card timeline-card">
+            <div class="timeline-head">
+              <h3 class="timeline-role">
+                <span class="lang-en">{edu.degree.en}</span>
+                <span class="lang-de">{edu.degree.de}</span>
+              </h3>
+              <span class="timeline-period">
+                <span class="lang-en">{edu.period.en}</span>
+                <span class="lang-de">{edu.period.de}</span>
+              </span>
+            </div>
+            <p class="timeline-org">
+              {edu.institution} ·
+              <span class="lang-en">{edu.location.en}</span>
+              <span class="lang-de">{edu.location.de}</span>
+            </p>
+            <p class="timeline-focus">
+              <span class="lang-en">{edu.focus.en}</span>
+              <span class="lang-de">{edu.focus.de}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Skills -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-header section-header--sm">
+        <div>
+          <p class="section-eyebrow">
+            <span class="lang-en">Core Stack</span>
+            <span class="lang-de">Kompetenzen</span>
+          </p>
+          <h2 class="section-title section-title--md">
+            <span class="lang-en">Technical Skills</span>
+            <span class="lang-de">Technische Kenntnisse</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="skills-grid">
+        {SKILL_GROUPS.map((group) => (
+          <div class="card skill-card">
+            <h3 class="skill-heading">
+              <span class="lang-en">{group.category.en}</span>
+              <span class="lang-de">{group.category.de}</span>
+            </h3>
+            <ul class="tag-list">
+              {group.items.map((item) => (
+                <li class="tag">{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Beyond the Code -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="section-header section-header--sm">
+        <div>
+          <p class="section-eyebrow">
+            <span class="lang-en">Personal</span>
+            <span class="lang-de">Persönliches</span>
+          </p>
+          <h2 class="section-title section-title--md">
+            <span class="lang-en">Beyond the Code</span>
+            <span class="lang-de">Abseits des Codes</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {INTERESTS.map((item) => (
+          <div class="card interest-card">
+            <h3 class="interest-title">
+              <span class="lang-en">{item.title.en}</span>
+              <span class="lang-de">{item.title.de}</span>
+            </h3>
+            <p class="interest-copy">
+              <span class="lang-en">{item.description.en}</span>
+              <span class="lang-de">{item.description.de}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .page-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.6vw, 2.6rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .section--tight {
+    padding: 2.75rem 0;
+  }
+
+  .section-header--sm {
+    margin-bottom: 1.35rem;
+  }
+
+  .section-title--md {
+    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+  }
+
+  .timeline-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .timeline-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+
+  .timeline-role {
+    margin: 0;
+    font-size: 1.06rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .timeline-period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .timeline-org {
+    margin: 0.15rem 0 0.6rem;
+    font-size: 0.9rem;
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .timeline-subtitle {
+    margin: 0 0 0.8rem;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .timeline-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: var(--ink-secondary);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .timeline-list li {
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .timeline-list strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .timeline-focus {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .skill-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .skill-heading {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .interest-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .interest-copy {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+</style>
