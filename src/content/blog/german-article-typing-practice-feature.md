@@ -13,7 +13,18 @@ One pattern I noticed quickly after moving up to [B2-level German texts](/blog/a
 
 Passive recognition just doesn’t stick as well as **active interaction**. To get myself more immersed while reading inside my German coaching app (**DeutschGym**), I built a **`Tipp-Spiel`** (typing practice) mode right into the Reading Studio.
 
-![Interactive Tipp-Spiel typing mode inside DeutschGym Reading Studio](/media/german-article-typing.gif)
+<div class="video-embed">
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/qEvrphFX6xE"
+    title="DeutschGym Tipp-Spiel Demo (German Article Typing Mode)"
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen
+  ></iframe>
+</div>
+
+*Demo of the `Tipp-Spiel` typing mode inside DeutschGym Reading Studio ([watch on YouTube](https://www.youtube.com/watch?v=qEvrphFX6xE)).*
 
 ---
 
