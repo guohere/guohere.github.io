@@ -6,20 +6,18 @@ import ProjectCard from '../../components/ProjectCard.astro';
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
-const flagshipProjects = allProjects.filter((p) => p.data.featured);
-const earlierProjects = allProjects.filter((p) => !p.data.featured);
 ---
 
 <BaseLayout
   title="Projects"
-  description="Flagship end-to-end AI, quantization, robotics VLA, and multimodal systems case studies by Xusheng Guo."
+  description="Open-source AI, robotics VLA, vision-language models, 3D grounding, and sub-4-bit kernel repositories by Xusheng Guo."
 >
   <section class="section">
     <div class="container">
       <header class="page-header">
         <p class="section-eyebrow">
-          <span class="lang-en">Flagship Case Studies</span>
-          <span class="lang-de">Ausgewählte Fallstudien</span>
+          <span class="lang-en">Open-Source Repositories</span>
+          <span class="lang-de">Open-Source-Repositories</span>
         </p>
         <h1 class="page-title">
           <span class="lang-en">Projects</span>
@@ -27,36 +25,21 @@ const earlierProjects = allProjects.filter((p) => !p.data.featured);
         </h1>
         <p class="page-intro">
           <span class="lang-en">
-            Four end-to-end systems spanning edge LLM quantization, language-conditioned robotics,
-            federated privacy-preserving ML, and quantized shop-floor VLMs, each covering problem framing,
-            architecture, debugging, and measured benchmarks.
+            Recent GitHub repositories covering robotics VLAs, streaming and real-time VLMs,
+            3D open-vocabulary grounding, vision backbones, and sub-4-bit inference kernels.
           </span>
           <span class="lang-de">
-            Vier End-to-End-Systeme aus Edge-LLM-Quantisierung, Robotik-VLA, föderiertem ML und
-            quantisierten Industrie-VLMs, jeweils mit Problemstellung, Architektur, Fehleranalyse und Benchmarks.
+            Aktuelle GitHub-Repositories zu Robotik-VLAs, Streaming- und Echtzeit-VLMs,
+            3D-Open-Vocabulary-Grounding, Vision-Backbones und Sub-4-Bit-Inferenzkerneln.
           </span>
         </p>
       </header>
 
-      <div class="grid-2">
-        {flagshipProjects.map((project) => (
+      <div class="grid-2 projects-grid">
+        {allProjects.map((project) => (
           <ProjectCard project={project} />
         ))}
       </div>
-
-      {earlierProjects.length > 0 && (
-        <details class="earlier-projects">
-          <summary class="earlier-summary">
-            <span class="lang-en">Earlier Academic Projects ({earlierProjects.length})</span>
-            <span class="lang-de">Frühere Studienprojekte ({earlierProjects.length})</span>
-          </summary>
-          <div class="grid-2 earlier-grid">
-            {earlierProjects.map((project) => (
-              <ProjectCard project={project} />
-            ))}
-          </div>
-        </details>
-      )}
     </div>
   </section>
 </BaseLayout>
@@ -83,35 +66,7 @@ const earlierProjects = allProjects.filter((p) => !p.data.featured);
     line-height: 1.65;
   }
 
-  .earlier-projects {
-    margin-top: 2.25rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .earlier-summary {
-    cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    font-weight: 500;
-    color: var(--ink-secondary);
-    list-style: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background-color: var(--surface);
-    transition: border-color var(--transition), color var(--transition);
-  }
-
-  .earlier-summary:hover {
-    border-color: var(--border-strong);
-    color: var(--ink);
-  }
-
-  .earlier-grid {
-    margin-top: 1.35rem;
+  .projects-grid {
+    gap: 1.5rem;
   }
 </style>

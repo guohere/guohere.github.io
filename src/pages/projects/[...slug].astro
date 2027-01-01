@@ -28,6 +28,9 @@ const {
   tags,
   repoUrl,
   demoUrl,
+  coverImage,
+  coverAlt,
+  coverBg = 'dark',
 } = project.data;
 const statusLabel = STATUS_LABELS[status] ?? { en: status, de: status };
 ---
@@ -97,13 +100,20 @@ const statusLabel = STATUS_LABELS[status] ?? { en: status, de: status };
               )}
               {demoUrl && (
                 <a href={demoUrl} target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
-                  Live Demo
+                  <span class="lang-en">Live Project Page</span>
+                  <span class="lang-de">Projektseite</span>
                 </a>
               )}
             </div>
           )}
         </div>
       </header>
+
+      {coverImage && (
+        <figure class={`project-hero-media project-hero-media--${coverBg}`}>
+          <img src={coverImage} alt={coverAlt ?? title} />
+        </figure>
+      )}
 
       <div class="prose">
         <Content />
@@ -201,5 +211,31 @@ const statusLabel = STATUS_LABELS[status] ?? { en: status, de: status };
     display: flex;
     gap: 0.75rem;
     flex-wrap: wrap;
+  }
+
+  .project-hero-media {
+    margin: 0 0 2.25rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .project-hero-media--dark {
+    background-color: #0e131b;
+  }
+
+  .project-hero-media--light {
+    background-color: #ffffff;
+  }
+
+  .project-hero-media img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
   }
 </style>

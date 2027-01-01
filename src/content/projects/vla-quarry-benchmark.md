@@ -1,45 +1,47 @@
 ---
-title: 'VLA Quarry Benchmark (v1 & v2): SmolVLA Control + 3D BEV Sensor Fusion & TensorRT'
-titleDe: 'VLA Quarry Benchmark (v1 & v2): SmolVLA-Steuerung + 3D-BEV-Sensordatenfusion & TensorRT'
-summary: 'End-to-end MuJoCo + LeRobot VLA control and 3D perception benchmark: 10k SmolVLA scaling (70% standard, 11× counterfactual lift to 55%, +55–65 pp harsh-vision gain), ego-mounted Camera + 16-beam LiDAR + 4D Radar 3D BEV fusion (65.0% mIoU), learned label-free reliability gating, and TensorRT 10 FP16 at 1.25 ms (798 FPS).'
-summaryDe: 'End-to-End-VLA- und 3D-Wahrnehmungs-Benchmark mit MuJoCo & LeRobot: 10k-SmolVLA-Skalierung (70 % Standard, 11× kontrafaktischer Sprung auf 55 %), Ego-Kamera + 16-Beam-LiDAR + 4D-Radar-3D-BEV-Fusion (65,0 % mIoU), gelernte Zuverlässigkeits-Gates und TensorRT-10-FP16 mit 1,25 ms (798 FPS).'
-period: 'Dec 2026 – Present'
-periodDe: 'Dez. 2026 – Heute'
+title: 'VLA Quarry Benchmark'
+titleDe: 'VLA Quarry Benchmark'
+summary: 'Language-conditioned MuJoCo quarry loader combining a fine-tuned SmolVLA policy (450M), 3D Camera + LiDAR + Radar BEV perception, and PPO residual RL correction.'
+summaryDe: 'Sprachgesteuerter MuJoCo-Radlader mit feinabgestimmter SmolVLA-Policy (450M), 3D-Kamera-, LiDAR- und Radar-BEV-Wahrnehmung sowie PPO-Residual-RL-Korrektur.'
+period: 'Jan 2027'
+periodDe: 'Jan. 2027'
 role: 'AI & Robotics Engineer'
 roleDe: 'AI & Robotics Engineer'
-status: 'In Progress'
-metrics: '70% VLA Std · 55% Counterfactual (11×) · 65.0% 3D BEV mIoU · 1.25 ms TensorRT FP16 (798 FPS, 5.17×)'
-metricsDe: '70 % VLA-Standard · 55 % Kontrafaktisch (11×) · 65,0 % 3D-BEV-mIoU · 1,25 ms TensorRT FP16 (798 FPS, 5,17×)'
-tags: ['SmolVLA', '3D BEV Fusion', 'LiDAR & 4D Radar', 'TensorRT', 'LeRobot', 'MuJoCo', 'PyTorch']
+status: 'Completed'
+metrics: '75% full scene clears in clear weather (3.50/4 rocks), 80% in low light, 1.25 ms TensorRT FP16 BEV'
+metricsDe: '75 % vollständige Räumungen bei klarem Wetter (3,50/4 Steine), 80 % bei wenig Licht, 1,25 ms TensorRT-FP16-BEV'
+tags: ['SmolVLA', '3D BEV Fusion', 'PPO RL', 'MuJoCo', 'TensorRT']
+repoName: 'guohere/vla-quarry-benchmark'
 repoUrl: 'https://github.com/guohere/vla-quarry-benchmark'
-demoUrl: 'https://huggingface.co/deepfakehiddenlayer/vla-quarry-smolvla'
+demoUrl: 'https://guohere.github.io/vla-quarry-benchmark/'
+coverImage: 'https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/progression.gif'
+coverAlt: 'Four-stage progression of the MuJoCo quarry loader from pretrained SmolVLA (0/4 rocks) to final RL-corrected system (4/4 rocks)'
+coverBg: 'dark'
 featured: true
-order: 2
+order: 1
 ---
 
 ## Overview
 
-**VLA Quarry Benchmark** spans both **language-conditioned robotic manipulation (v1.0)** and **weather-robust 3D multi-sensor BEV perception & edge deployment (v2.0)** in MuJoCo. A simulated 5-DoF articulated quarry loader executes continuous hydraulic-style earthmoving under harsh industrial stressors (`dust_haze`, `low_light`, `cam_jitter`, `dense_dust`, `dust_low_light`), combining **Hugging Face LeRobot (`SmolVLA`, 450M)** with a compact **`2.11M`-parameter ego-mounted Camera + 16-beam LiDAR + 77 GHz 4D Radar BEV fusion network** compiled to **TensorRT 10 FP16 (`1.25 ms`, `798.2 FPS`)**.
+**VLA Quarry Benchmark** tests whether a simulated 5-joint MuJoCo quarry loader can clear scattered rock piles from written instructions such as *"move the red ore into the right hopper"*. Every scoop changes the scene, rocks are only ~7 cm wide, and dust or darkness hide both geometry and color.
 
-> Read the full technical deep dive (10k scaling, v2.0 3D BEV fusion, reliability-gating pseudocode, AMP NaN & BatchNorm forensics) in the **[VLA Quarry Benchmark Blog Post](/blog/vla-quarry-benchmark/)**.
+The final stack combines three modules:
+1. **SmolVLA Policy (450M):** Fine-tuned on 400 demonstrations with dust, low-light, and camera-jitter augmentation, replanning every 1.5 s.
+2. **3D BEV Perception (2.1M):** Fuses cameras, 16-beam LiDAR, and 4D radar into a top-down 3D occupancy grid to localize target rocks and guide dig aiming (1.25 ms in TensorRT 10 FP16).
+3. **PPO Residual RL Correction (2x128 MLP):** Adjusts planned joint commands within bounded limits using joint state, dig target, and planned actions.
 
-![Side-by-Side Before vs After Visual Augmentation under Dust Haze](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/before_after_dust_haze.gif)
+> Read the engineering deep dive in the **[VLA Quarry Benchmark Blog Post](/blog/vla-quarry-benchmark/)**, or explore the videos on the **[interactive project page](https://guohere.github.io/vla-quarry-benchmark/)**.
 
-## v1.0 Results: 10k SmolVLA Scaling & Harsh-Vision Robustness (NVIDIA L4)
+## Iterative Progression (20 Unseen Clear Scenes)
 
-| Model (`n_action_steps = 50`, `bf16`) | Standard (40 unseen) | Counterfactual (20×2) | `dust_haze` | `low_light` | `cam_jitter` | Loop Hz (`p95`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Scripted Expert (Oracle)** | 100.0% | 100.0% | - | - | - | - |
-| **SmolVLA Baseline (5k)** | 20.0% | 5.0% | 0.0% | 0.0% | 0.0% | `81.3 Hz` (`5.61 ms`) |
-| **SmolVLA + Vision Aug (5k)** | 50.0% | 15.0% | 50.0% | 45.0% | 35.0% | `79.3 Hz` (`5.86 ms`) |
-| **SmolVLA + Vision Aug (10k)** | **70.0%** | **55.0%** *(11×)* | **60.0%** | **65.0%** | **55.0%** | **`77.8 Hz` (`5.62 ms`)** |
+| Step | What Changed | Scenes Fully Cleared | Avg. Rocks (of 4) |
+| :--- | :--- | :---: | :---: |
+| 1. Pretrained SmolVLA | Zero-shot baseline | 0% | 0.00 |
+| 2. Fine-tuning | 160 demos + harsh visual augmentation | 0% | 0.90 |
+| 3. Scattered-rock training | +240 demos including post-scoop leftovers | 10% | 1.65 |
+| 4. 3D aiming | BEV dig targeting + 1.5 s replanning | 10% | 2.15 |
+| 5. Better perception | Dual cameras + finer target | 60% | 3.20 |
+| **6. RL correction (final)** | **PPO residual policy on frozen stack** | **75%** | **3.50** |
+| *Hand-coded oracle reference* | *Exact rock coordinates* | *85%* | *3.85* |
 
-![Harsh-Environment Visual Robustness Ablation and Language Grounding (10k)](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/robustness_ablation.png)
-
-## v2.0 Results: 3D BEV Multi-Sensor Fusion & TensorRT 10 Edge Export
-
-![Quarry Multi-Sensor Suite across Clean, Dense Dust, and Low Light](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/sensor_sanity.png)
-
-- **3D Semantic Occupancy & Localization (30 Epochs, 50% Side-Swapped Test Split):** `naive_fusion` (BEVFusion-style concat + `15%` feature-level modality dropout) reached **`65.0%` mean foreground 3D mIoU** (`28.7%` clean rock mIoU, **`77.1%` 3D Recall@15cm** in `dense_dust`), outperforming `radar_only` (`59.2%`), `camera_only` (`62.2%`), and `lidar_only` (`63.1%`).
-- **Label-Free Sensor Reliability Diagnostics (`gated_fusion`, `63.4%` mean mIoU):** Independent sigmoid gates + pre-BN camera statistics learned monotonic weather adaptation without weather labels (`Camera: 0.391 → 0.329`, `LiDAR: 0.471 → 0.496`, `4D Radar: 0.138 → 0.175`, `+27%`).
-- **TensorRT 10 FP16 Edge Speedup (`batch = 1`, `8.09 MB` ONNX):** Cut inference latency from **`6.47 ms` (PyTorch FP32, 154.5 FPS)** → **`3.14 ms` (ONNX Runtime CUDA, 2.06×)** → **`1.25 ms` (TensorRT 10 FP16, 798.2 FPS, `5.17×` speedup)** with **`100.0%` 3D voxel agreement**.
+![System architecture: SmolVLA policy, 3D perception model, RL correction, and MuJoCo loader](https://raw.githubusercontent.com/guohere/vla-quarry-benchmark/master/assets/architecture.svg)
